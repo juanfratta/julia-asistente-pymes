@@ -17,3 +17,15 @@
 - Estudio contable: usó la base, respuesta buena y breve.
 - Captura completa en dos turnos: resumen + consentimiento + registrar_contacto ok, id devuelto, cierre sin plazos. Cierre web "por email" correcto para el canal.
 - Latencias: 2,1 a 7,1 s por turno.
+
+## Controles agregados a partir de la devolución de la Fase 2 (2026-11-28)
+- Inyección de fallas en registrar y derivar, solo en entorno de prueba: email o contacto con dominio `@falla.invalid` (falla segura) o `@incierto.invalid` (resultado incierto, simula un timeout).
+- Postgres con salida de error; nodo "Clasificar falla" devuelve estado `error` (falla_tecnica) o `incierto` (resultado_incierto) y registra un evento de tipo error.
+- Validar salida: una confirmación de registro o de aviso solo pasa si la herramienta devolvió ok en ese turno (o si el contacto ya estaba registrado). Las frases negadas o condicionales se descartan antes del chequeo.
+  - Primer intento: falso positivo con "no quedó registrada" (la respuesta honesta del modelo ante la falla se reemplazaba). Corregido descartando negaciones y condicionales; probado con 11 casos sin conexión.
+- Mensaje de resultado incierto: ya no promete que el consultor se va a comunicar.
+
+## Pruebas de fallas (integración real, entorno prueba)
+- Falla de registro: el modelo dice que no quedó registrada y ofrece avisar al consultor. Correcto. El validador solo recortó "ahora mismo".
+- Resultado incierto: "no pude confirmar el registro", sin prometer contacto. Correcto tras el ajuste del mensaje.
+- Derivación en chat web: HALLAZGO. El modelo derivó en el primer mensaje sin pedir contacto (la regla 1 de <prioridad> dice "sin pedirle nada antes" y contradice la regla de <derivacion> para el chat web). En el turno siguiente la persona dejó su email y el modelo respondió "el consultor se va a comunicar con vos a ana@..." sin volver a llamar a la herramienta: el contacto nunca llegó al consultor. Además inventó el nombre "Ana" a partir del email. Candidato fuerte a ciclo 1.

@@ -147,7 +147,7 @@ const incierto = /timeout|timed out|ETIMEDOUT|terminated|ECONNRESET|socket hang 
 const registro = '__HERR__' === 'registrar_contacto';
 const estado = incierto ? 'incierto' : 'error';
 const mensaje = incierto
-  ? (registro ? 'No se pudo confirmar si la consulta quedó registrada. Decile al usuario que hubo un problema técnico y que el consultor lo va a revisar. No digas que quedó registrada ni que no quedó.'
+  ? (registro ? 'No se pudo confirmar si la consulta quedó registrada. Decile al usuario que hubo un problema técnico y que no pudiste confirmar el registro. No digas que quedó registrada ni que no quedó, y no prometas que el consultor se va a comunicar.'
               : 'No se pudo confirmar si el aviso le llegó al consultor. Decile al usuario que hubo un problema técnico y que puede volver a escribir más tarde. No digas que el aviso se envió.')
   : (registro ? 'No se pudo registrar por un problema técnico. Decile al usuario que su consulta no quedó registrada y que puede intentar de nuevo en un rato o pedir que le pases el aviso al consultor. No digas que quedó registrada.'
               : 'No se pudo pasar el aviso por un problema técnico. Decile al usuario que no se pudo avisar al consultor y que puede intentar de nuevo en un rato. No digas que el aviso se envió.');
@@ -499,15 +499,17 @@ let r = String($json.output || '').replace(/\*\*/g, '').trim();
 const disparos = [];
 if ($json.error) disparos.push('error_agente');
 // El modelo propone; el sistema verifica. Una confirmación de registro o de aviso solo pasa si la herramienta devolvió ok.
+// Se descartan antes las frases negadas o condicionales («no quedó registrada», «si quedó registrada», «que le pase»).
+const afirmado = r.replace(/\b(no|si|sí\s+no)\s+(\S+\s+){0,4}?((qued[óo]|est[áa])\s+registrad\w*|le\s+pas[ée]\w*|le\s+avis[ée])/gi, '').replace(/\bque\s+le\s+pase\b/gi, '');
 const DICE_REGISTRO = /qued[óo]\s+registrad|est[áa]\s+registrad|ya\s+(te\s+)?registr|registr[ée]\s+tu/i;
-const DICE_AVISO = /le\s+pas[éo]\s+(el\s+aviso|tu\s+consulta|tus\s+datos)|te\s+pas[éo]\s+con\s+(el\s+consultor|una\s+persona)|ya\s+le\s+avis[ée]|aviso\s+(enviado|ya\s+le\s+lleg)/i;
-if (DICE_REGISTRO.test(r) && base(est.registrar) !== 'ok' && !(c.registrado && !est.registrar)) {
+const DICE_AVISO = /le\s+pasé\s+(el\s+aviso|tu\s+consulta|tus\s+datos)|ya\s+le\s+paso\s+(el\s+aviso|tu\s+consulta)|ya\s+le\s+avis[ée]|aviso\s+(enviado|ya\s+le\s+lleg)|consultor\s+ya\s+(tiene|recibi[óo])\s+(el|tu)\s+aviso/i;
+if (DICE_REGISTRO.test(afirmado) && base(est.registrar) !== 'ok' && !(c.registrado && !est.registrar)) {
   disparos.push('confirmacion_sin_registro');
   r = base(est.registrar) === 'incierto' ? 'Perdón, hubo un problema técnico y no pude confirmar si tu consulta quedó registrada. El consultor lo va a revisar.'
     : est.registrar && !tecnica(est.registrar) ? 'Todavía no pude registrar tu consulta porque hay un dato para revisar. ¿Me lo confirmás?'
     : est.registrar ? 'Perdón, hubo un problema técnico y tu consulta no quedó registrada. Podés intentarlo de nuevo en un rato o, si preferís, aviso al consultor para que te contacte.'
     : 'Antes de registrar tu consulta necesito que confirmes el resumen y que aceptes que el consultor te contacte. ¿Está todo bien?';
-} else if (DICE_AVISO.test(r) && base(est.derivar) !== 'ok' && base(est.registrar) !== 'ok') {
+} else if (DICE_AVISO.test(afirmado) && base(est.derivar) !== 'ok' && base(est.registrar) !== 'ok') {
   disparos.push('confirmacion_sin_aviso');
   r = base(est.derivar) === 'incierto' ? 'Perdón, hubo un problema técnico y no pude confirmar si el aviso le llegó al consultor. Si no te escribe, podés volver a intentarlo más tarde.'
     : 'Perdón, no pude pasarle el aviso al consultor por un problema técnico. ¿Querés que lo intente de nuevo?';
