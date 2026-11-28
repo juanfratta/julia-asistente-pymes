@@ -1,0 +1,258 @@
+{
+ "name": "JulIA · Herramienta · Buscar base",
+ "nodes": [
+  {
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "consulta",
+       "type": "string"
+      },
+      {
+       "name": "session_id",
+       "type": "string"
+      },
+      {
+       "name": "canal",
+       "type": "string"
+      },
+      {
+       "name": "entorno",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "id": "8b862132-4513-5c2f-8053-156d5e4486ea",
+   "name": "Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const c = String($json.consulta || '').trim().slice(0, 500);\nreturn { json: { ...$json, consulta: c, t0: Date.now() } };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "949ccd6b-aa6d-5c46-80a2-4f6cd5ad5e90",
+   "name": "Inicio",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+    "authentication": "predefinedCredentialType",
+    "nodeCredentialType": "googlePalmApi",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ content: { parts: [{ text: $json.consulta }] }, taskType: 'RETRIEVAL_QUERY', outputDimensionality: 768 }) }}",
+    "options": {
+     "timeout": 10000
+    }
+   },
+   "id": "9a64be3c-eb24-5271-94aa-7a5d974dd304",
+   "name": "Embeber consulta",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    440,
+    0
+   ],
+   "credentials": {
+    "googlePalmApi": {
+     "id": "ID_CREDENCIAL",
+     "name": "Gemini JulIA"
+    }
+   },
+   "retryOnFail": true,
+   "maxTries": 3,
+   "waitBetweenTries": 1000,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "const v = $json.embedding?.values;\nif (!Array.isArray(v)) return { json: { vector: null, error: $json.error?.message || 'sin embedding' } };\nconst n = Math.hypot(...v);\nreturn { json: { vector: '[' + v.map(x => (x / n).toFixed(7)).join(',') + ']' } };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "3b8c7764-9d33-5341-9d15-840a7a3bc5e9",
+   "name": "Preparar vector",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "select doc_id, doc_titulo, seccion, contenido, similitud from public.buscar_kb($1::extensions.vector, 4)",
+    "options": {
+     "queryReplacement": "={{ [ $json.vector || '[' + Array(768).fill(0).join(',') + ']' ] }}"
+    }
+   },
+   "id": "377d48f3-1781-5c8f-95bf-83a13e807445",
+   "name": "Buscar en Supabase",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    880,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "alwaysOutputData": true,
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "const UMBRAL = 0.6;\nconst ini = $('Inicio').first().json;\nconst prep = $('Preparar vector').first().json;\nconst filas = $input.all().map(i => i.json).filter(f => f && f.contenido);\nconst top = filas.length ? Math.max(...filas.map(f => Number(f.similitud))) : null;\nconst ok = prep.vector ? filas.filter(f => Number(f.similitud) >= UMBRAL) : [];\nlet resultado;\nif (!prep.vector) resultado = 'SIN_RESULTADOS: la búsqueda no está disponible en este momento.';\nelse if (!ok.length) resultado = 'SIN_RESULTADOS: la base no tiene información sobre esto.';\nelse resultado = ok.map((f, i) => `[Fragmento ${i + 1} · ${f.doc_titulo} › ${f.seccion}]\\n${f.contenido}`).join('\\n\\n');\nreturn [{ json: {\n  resultado, entorno: ini.entorno || 'prod', canal: ini.canal || 'web', session_id: ini.session_id || null,\n  latencia_ms: Date.now() - ini.t0, top_sim: top, aceptados: ok.length,\n  detalle: JSON.stringify({ consulta: ini.consulta, umbral: UMBRAL, k: 4, error: prep.error || null,\n    fuentes: filas.map(f => ({ doc: f.doc_id, seccion: f.seccion, sim: Number(Number(f.similitud).toFixed(3)) })) })\n} }];"
+   },
+   "id": "71f818fe-944c-5b70-8f11-dcdecfb3ebd4",
+   "name": "Filtrar y formatear",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1100,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, 'rag', $json.latencia_ms, $json.top_sim, $json.aceptados, $json.detalle ] }}"
+    }
+   },
+   "id": "d1de83d5-5836-5ca5-afa9-2c4de1853b2f",
+   "name": "Registrar búsqueda",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    1320,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "return [{ json: { resultado: $('Filtrar y formatear').first().json.resultado } }];"
+   },
+   "id": "666ebb59-c736-5e32-8e44-4c70fd3f853e",
+   "name": "Devolver",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1540,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Entrada": {
+   "main": [
+    [
+     {
+      "node": "Inicio",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Inicio": {
+   "main": [
+    [
+     {
+      "node": "Embeber consulta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Embeber consulta": {
+   "main": [
+    [
+     {
+      "node": "Preparar vector",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Preparar vector": {
+   "main": [
+    [
+     {
+      "node": "Buscar en Supabase",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Buscar en Supabase": {
+   "main": [
+    [
+     {
+      "node": "Filtrar y formatear",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Filtrar y formatear": {
+   "main": [
+    [
+     {
+      "node": "Registrar búsqueda",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar búsqueda": {
+   "main": [
+    [
+     {
+      "node": "Devolver",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "errorWorkflow": "ID_DEL_FLUJO_ERRORES"
+ }
+}

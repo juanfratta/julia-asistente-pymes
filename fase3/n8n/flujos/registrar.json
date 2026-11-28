@@ -1,0 +1,408 @@
+{
+ "name": "JulIA · Herramienta · Registrar contacto",
+ "nodes": [
+  {
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "nombre",
+       "type": "string"
+      },
+      {
+       "name": "email",
+       "type": "string"
+      },
+      {
+       "name": "rubro",
+       "type": "string"
+      },
+      {
+       "name": "problema_resumen",
+       "type": "string"
+      },
+      {
+       "name": "problema_textual",
+       "type": "string"
+      },
+      {
+       "name": "origen_audio",
+       "type": "boolean"
+      },
+      {
+       "name": "consentimiento",
+       "type": "boolean"
+      },
+      {
+       "name": "session_id",
+       "type": "string"
+      },
+      {
+       "name": "canal",
+       "type": "string"
+      },
+      {
+       "name": "telefono",
+       "type": "string"
+      },
+      {
+       "name": "entorno",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "id": "8b862132-4513-5c2f-8053-156d5e4486ea",
+   "name": "Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const d = $json;\nconst t = (x) => String(x ?? '').trim();\nconst email = t(d.email).toLowerCase();\nconst faltan = ['nombre', 'email', 'rubro', 'problema_resumen', 'problema_textual'].filter(k => !t(d[k]));\nlet codigo = null;\nif (faltan.length) codigo = 'faltan_datos';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) codigo = 'email_invalido';\nelse if (d.consentimiento !== true && String(d.consentimiento).toLowerCase() !== 'true') codigo = 'sin_consentimiento';\nconst mensajes = {\n  faltan_datos: `Faltan datos: ${faltan.join(', ')}. Pedile al usuario solo lo que falta.`,\n  email_invalido: 'El email no tiene un formato válido. Pedile al usuario que lo revise.',\n  sin_consentimiento: 'El usuario no aceptó el uso de sus datos. No registres; preguntale si quiere aceptar o prefiere hablar con una persona.',\n};\nreturn { json: {\n  valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,\n  nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),\n  origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',\n  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now()\n} };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "f4ca1a43-4b85-5e0a-a4a8-e1dbeba42637",
+   "name": "Validar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "d0bc3e2f-d536-5a8e-b2f8-1a2a7b82dfe3",
+       "leftValue": "={{ $json.valido }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "9508d117-e6f7-56a8-b51a-324d4343782a",
+   "name": "¿Datos válidos?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "select id, nuevo from public.registrar_contacto($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::boolean)",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.nombre, $json.email, $json.rubro, $json.problema_resumen, $json.problema_textual, $json.origen_audio ] }}"
+    }
+   },
+   "id": "7480ae4b-d974-581c-aeba-8bd7db495f19",
+   "name": "Guardar contacto",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    660,
+    -100
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const v = $('Validar').first().json;\nreturn [{ json: { estado: 'ok', id_contacto: $json.id, nuevo: $json.nuevo,\n  entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,\n  email: v.email, nombre: v.nombre, rubro: v.rubro, problema_resumen: v.problema_resumen, telefono: v.telefono,\n  detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'ok', nuevo: $json.nuevo }) } }];"
+   },
+   "id": "403cc6be-a934-55d8-b7fe-7ee07526b02d",
+   "name": "Resultado ok",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    880,
+    -100
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const v = $json;\nreturn [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,\n  entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,\n  detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'error', codigo: v.codigo }) } }];"
+   },
+   "id": "ec3d8f0e-87ae-5ccf-8f3d-d6c15b55e08c",
+   "name": "Resultado error",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    120
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "cf5c0acc-4962-571c-b0e6-c2b143857242",
+   "name": "Registrar evento",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    1100,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "sendTo": "consultor@ejemplo.com",
+    "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Nueva consulta: ' + $('Resultado ok').first().json.nombre + ' · ' + $('Resultado ok').first().json.rubro }}",
+    "emailType": "text",
+    "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Nombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nTeléfono: ${c.telefono || '(chat web)'}\\nCanal: ${c.canal}\\nProblema: ${c.problema_resumen}\\n\\nFicha: ${c.id_contacto}`; })() }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "3cd55a45-63ba-5185-98a3-0531e6f969a5",
+   "name": "Avisar al consultor",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    1320,
+    -100
+   ],
+   "onError": "continueRegularOutput",
+   "disabled": true
+  },
+  {
+   "parameters": {
+    "sendTo": "={{ $('Resultado ok').first().json.email }}",
+    "subject": "Recibimos tu consulta",
+    "emailType": "text",
+    "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Hola ${c.nombre}:\\n\\nRecibimos tu consulta. Estos son los datos que registramos:\\n\\nNombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nProblema: ${c.problema_resumen}\\n\\nEl consultor se va a comunicar con vos por este email o por WhatsApp. Si algún dato está mal o querés que borremos tu información, respondé este correo.\\n\\nEste mensaje lo envía el sistema de JulIA, la asistente virtual de la consultora.`; })() }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "2742a510-2bbf-5432-9090-a31582a823fb",
+   "name": "Confirmar al usuario",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    1540,
+    -100
+   ],
+   "onError": "continueRegularOutput",
+   "disabled": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const ok = $('Resultado ok').isExecuted ? $('Resultado ok').first().json : null;\nif (ok) return [{ json: { estado: 'ok', id_contacto: ok.id_contacto, mensaje: 'Contacto registrado. Cerrá diciendo que el consultor se va a comunicar, sin plazos.' } }];\nconst e = $('Resultado error').first().json;\nreturn [{ json: { estado: 'error', codigo: e.codigo, mensaje: e.mensaje } }];"
+   },
+   "id": "666ebb59-c736-5e32-8e44-4c70fd3f853e",
+   "name": "Devolver",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1760,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "2a15dacb-1af1-5d81-b04a-32c942e21d16",
+       "leftValue": "={{ $('Resultado ok').isExecuted }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "5884fc3d-e5dc-5ac8-b05e-9fe0588bd165",
+   "name": "¿Se registró?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1320,
+    120
+   ]
+  }
+ ],
+ "connections": {
+  "Entrada": {
+   "main": [
+    [
+     {
+      "node": "Validar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Validar": {
+   "main": [
+    [
+     {
+      "node": "¿Datos válidos?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Datos válidos?": {
+   "main": [
+    [
+     {
+      "node": "Guardar contacto",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Resultado error",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar contacto": {
+   "main": [
+    [
+     {
+      "node": "Resultado ok",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Resultado ok": {
+   "main": [
+    [
+     {
+      "node": "Registrar evento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Resultado error": {
+   "main": [
+    [
+     {
+      "node": "Registrar evento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar evento": {
+   "main": [
+    [
+     {
+      "node": "¿Se registró?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avisar al consultor": {
+   "main": [
+    [
+     {
+      "node": "Confirmar al usuario",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Confirmar al usuario": {
+   "main": [
+    [
+     {
+      "node": "Devolver",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Se registró?": {
+   "main": [
+    [
+     {
+      "node": "Avisar al consultor",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Devolver",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "errorWorkflow": "ID_DEL_FLUJO_ERRORES"
+ }
+}

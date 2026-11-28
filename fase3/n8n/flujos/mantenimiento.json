@@ -1,0 +1,200 @@
+{
+ "name": "JulIA · Mantenimiento diario",
+ "nodes": [
+  {
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "triggerAtHour": 7
+      }
+     ]
+    }
+   },
+   "id": "2015d7d9-8466-5c58-86a3-3d7ae6953762",
+   "name": "Todos los días 7:00",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "with v as (select public.vencer_sesiones() as borradas),\nm as (select * from public.v_metricas_dia where entorno = 'prod' and dia = date_trunc('day', now() - interval '1 day')),\nn as (select * from public.v_negocio_dia where entorno = 'prod' and dia = date_trunc('day', now() - interval '1 day'))\nselect v.borradas, m.conversaciones, m.turnos, m.latencia_p95_ms, m.busquedas_rag, m.rag_sim_promedio, m.rag_sin_resultado,\n       m.validador_disparos, m.guardas_disparadas, m.errores, n.contactos, n.derivaciones\nfrom v left join m on true left join n on true",
+    "options": {}
+   },
+   "id": "2004a52a-d5ed-5331-af48-1b251bfab07a",
+   "name": "Vencer sesiones y medir",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    220,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const m = $json;\nconst alertas = [];\nif ((m.errores || 0) > 0) alertas.push(`${m.errores} errores`);\nif ((m.latencia_p95_ms || 0) > 15000) alertas.push(`latencia p95 de ${Math.round(m.latencia_p95_ms)} ms`);\nif (m.busquedas_rag >= 5 && m.rag_sin_resultado / m.busquedas_rag > 0.5) alertas.push(`${m.rag_sin_resultado} de ${m.busquedas_rag} búsquedas sin resultado`);\nif ((m.validador_disparos || 0) > 3) alertas.push(`${m.validador_disparos} respuestas corregidas por el validador`);\nreturn [{ json: { alertas, hay_alertas: alertas.length > 0,\n  resumen: `Ayer: ${m.conversaciones || 0} conversaciones, ${m.turnos || 0} turnos, ${m.contactos || 0} contactos, ${m.derivaciones || 0} derivaciones, ${m.busquedas_rag || 0} búsquedas en la base. Sesiones vencidas borradas: ${m.borradas}.`,\n  detalle: JSON.stringify(m) } }];"
+   },
+   "id": "dbd8f6ea-8826-5890-bb7a-d4ad4fde87b2",
+   "name": "Controlar umbrales",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    440,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ 'prod', 'sistema', null, 'mantenimiento', null, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "c5d0e7a2-77ec-5aea-8a19-82f3f81d08bb",
+   "name": "Registrar mantenimiento",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    660,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "f5ef6427-6675-5bdb-8f2f-ce92ff37d744",
+       "leftValue": "={{ $('Controlar umbrales').first().json.hay_alertas }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "fc26ee27-74c7-59b1-b9a4-4cb8692fb148",
+   "name": "¿Hay alertas?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    880,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "sendTo": "consultor@ejemplo.com",
+    "subject": "JulIA · alertas del día",
+    "emailType": "text",
+    "message": "={{ $('Controlar umbrales').first().json.alertas.join('\\n') + '\\n\\n' + $('Controlar umbrales').first().json.resumen }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "8ab7b378-f28c-5b99-876e-e2640b82658e",
+   "name": "Enviar alerta",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    1100,
+    -100
+   ],
+   "onError": "continueRegularOutput",
+   "disabled": true
+  }
+ ],
+ "connections": {
+  "Todos los días 7:00": {
+   "main": [
+    [
+     {
+      "node": "Vencer sesiones y medir",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Vencer sesiones y medir": {
+   "main": [
+    [
+     {
+      "node": "Controlar umbrales",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Controlar umbrales": {
+   "main": [
+    [
+     {
+      "node": "Registrar mantenimiento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar mantenimiento": {
+   "main": [
+    [
+     {
+      "node": "¿Hay alertas?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Hay alertas?": {
+   "main": [
+    [
+     {
+      "node": "Enviar alerta",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "errorWorkflow": "ID_DEL_FLUJO_ERRORES"
+ }
+}

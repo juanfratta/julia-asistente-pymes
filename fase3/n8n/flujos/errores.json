@@ -1,0 +1,114 @@
+{
+ "name": "JulIA · Errores",
+ "nodes": [
+  {
+   "parameters": {},
+   "id": "61e1160d-07b4-5530-a21a-fc806a55ab1e",
+   "name": "Error",
+   "type": "n8n-nodes-base.errorTrigger",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const e = $json.execution || {};\nreturn [{ json: { detalle: JSON.stringify({ flujo: $json.workflow?.name, nodo: e.lastNodeExecuted, error: e.error?.message, ejecucion: e.id, url: e.url }) } }];"
+   },
+   "id": "95d543fa-5d35-58b3-bf02-7e8a5d630207",
+   "name": "Preparar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ 'prod', 'sistema', null, 'error', null, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "762884a8-bfb2-545d-8a0a-a1e29fbec129",
+   "name": "Registrar error",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    440,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "sendTo": "consultor@ejemplo.com",
+    "subject": "={{ 'JulIA · error en ' + $('Error').first().json.workflow.name }}",
+    "emailType": "text",
+    "message": "={{ (() => { const e = $('Error').first().json.execution || {}; return `Nodo: ${e.lastNodeExecuted}\\nError: ${e.error?.message}\\nEjecución: ${e.url}`; })() }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "c7ebfc9a-958b-546c-a566-edf948b0bb1e",
+   "name": "Alertar",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    660,
+    0
+   ],
+   "onError": "continueRegularOutput",
+   "disabled": true
+  }
+ ],
+ "connections": {
+  "Error": {
+   "main": [
+    [
+     {
+      "node": "Preparar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Preparar": {
+   "main": [
+    [
+     {
+      "node": "Registrar error",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar error": {
+   "main": [
+    [
+     {
+      "node": "Alertar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "timezone": "America/Argentina/Buenos_Aires"
+ }
+}

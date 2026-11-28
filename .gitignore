@@ -1,0 +1,7 @@
+# Ids reales de credenciales y flujos, y email del consultor
+fase3/n8n/ids.json
+# Claves y entornos locales
+.env
+*.local.*
+node_modules/
+__pycache__/

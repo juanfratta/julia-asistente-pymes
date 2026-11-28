@@ -1,0 +1,26 @@
+{
+ "flujos": {
+  "errores": "ID_DEL_FLUJO_ERRORES",
+  "buscar": "ID_DEL_FLUJO_BUSCAR",
+  "derivar": "ID_DEL_FLUJO_DERIVAR",
+  "registrar": "ID_DEL_FLUJO_REGISTRAR",
+  "agente": "ID_DEL_FLUJO_AGENTE",
+  "indexar": "ID_DEL_FLUJO_INDEXAR",
+  "mantenimiento": "ID_DEL_FLUJO_MANTENIMIENTO"
+ },
+ "credenciales": {
+  "postgres": {
+   "id": "ID_CREDENCIAL",
+   "name": "Supabase JulIA"
+  },
+  "googlePalmApi": {
+   "id": "ID_CREDENCIAL",
+   "name": "Gemini JulIA"
+  },
+  "anthropicApi": {
+   "id": "ID_CREDENCIAL",
+   "name": "Anthropic JulIA"
+  }
+ },
+ "consultor_email": "consultor@ejemplo.com"
+}

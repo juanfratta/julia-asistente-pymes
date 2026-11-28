@@ -1,0 +1,31 @@
+[
+  {
+    "name": "registrar_contacto",
+    "description": "Registra la ficha de un contacto para que el consultor se comunique. Usala solo cuando el usuario ya confirmó el resumen de sus datos y aceptó el uso de sus datos. El número de teléfono lo agrega el sistema; no lo pidas ni lo envíes.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string", "description": "Nombre del usuario tal como lo dio." },
+        "email": { "type": "string", "description": "Email confirmado por el usuario." },
+        "rubro": { "type": "string", "description": "Rubro o tipo de negocio, en pocas palabras." },
+        "problema_resumen": { "type": "string", "description": "Resumen del problema en una o dos oraciones, confirmado por el usuario." },
+        "problema_textual": { "type": "string", "description": "Descripción del problema con las palabras del usuario." },
+        "origen_audio": { "type": "boolean", "description": "true si algún dato llegó por un audio transcripto." },
+        "consentimiento": { "type": "boolean", "description": "true solo si el usuario aceptó explícitamente el uso de sus datos." }
+      },
+      "required": ["nombre", "email", "rubro", "problema_resumen", "problema_textual", "origen_audio", "consentimiento"]
+    }
+  },
+  {
+    "name": "derivar_a_persona",
+    "description": "Avisa al consultor para que continúe la conversación con una persona. Usala cuando el usuario pide hablar con alguien, cuando hay urgencia o cuando la consulta excede lo que podés resolver. No requiere que el usuario haya dado sus datos.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "motivo": { "type": "string", "enum": ["pedido_del_usuario", "urgencia", "fuera_de_alcance", "error_del_sistema"] },
+        "resumen": { "type": "string", "description": "Qué necesita el usuario, en una o dos oraciones." }
+      },
+      "required": ["motivo", "resumen"]
+    }
+  }
+]

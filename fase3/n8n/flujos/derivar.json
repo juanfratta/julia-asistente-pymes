@@ -1,0 +1,232 @@
+{
+ "name": "JulIA · Herramienta · Derivar",
+ "nodes": [
+  {
+   "parameters": {
+    "inputSource": "workflowInputs",
+    "workflowInputs": {
+     "values": [
+      {
+       "name": "motivo",
+       "type": "string"
+      },
+      {
+       "name": "resumen",
+       "type": "string"
+      },
+      {
+       "name": "contacto",
+       "type": "string"
+      },
+      {
+       "name": "session_id",
+       "type": "string"
+      },
+      {
+       "name": "canal",
+       "type": "string"
+      },
+      {
+       "name": "telefono",
+       "type": "string"
+      },
+      {
+       "name": "entorno",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "id": "8b862132-4513-5c2f-8053-156d5e4486ea",
+   "name": "Entrada",
+   "type": "n8n-nodes-base.executeWorkflowTrigger",
+   "typeVersion": 1.1,
+   "position": [
+    0,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "jsCode": "const m = ['pedido_del_usuario', 'urgencia', 'fuera_de_alcance', 'error_del_sistema'];\nconst t = (x) => String(x ?? '').trim();\nreturn { json: { motivo: m.includes(t($json.motivo)) ? t($json.motivo) : 'pedido_del_usuario',\n  resumen: t($json.resumen) || '(sin resumen)', contacto: t($json.contacto) || null,\n  session_id: t($json.session_id), canal: t($json.canal) || 'web', telefono: t($json.telefono) || null,\n  entorno: t($json.entorno) || 'prod', t0: Date.now() } };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "54cd2237-f97a-5a12-aac0-bba95d0392de",
+   "name": "Normalizar",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    220,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.derivaciones (entorno, canal, session_id, telefono, contacto, motivo, resumen) values ($1, $2, $3, $4, $5, $6, $7) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.contacto, $json.motivo, $json.resumen ] }}"
+    }
+   },
+   "id": "59c0c0f0-2c5c-5384-8de2-8d336973aa74",
+   "name": "Guardar derivación",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    440,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   }
+  },
+  {
+   "parameters": {
+    "jsCode": "const n = $('Normalizar').first().json;\nreturn [{ json: { ...n, id_derivacion: $json.id, latencia_ms: Date.now() - n.t0,\n  detalle: JSON.stringify({ herramienta: 'derivar_a_persona', motivo: n.motivo, con_contacto: !!(n.telefono || n.contacto) }) } }];"
+   },
+   "id": "a462d91d-4c16-5e6f-89e7-5ea3bc8f15bc",
+   "name": "Preparar evento",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    0
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "cf5c0acc-4962-571c-b0e6-c2b143857242",
+   "name": "Registrar evento",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    880,
+    0
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "sendTo": "consultor@ejemplo.com",
+    "subject": "={{ (() => { const d = $('Preparar evento').first().json; return (d.entorno === 'prueba' ? '[PRUEBA] ' : '') + (d.motivo === 'urgencia' ? 'URGENTE · ' : '') + 'Pedido de hablar con una persona'; })() }}",
+    "emailType": "text",
+    "message": "={{ (() => { const d = $('Preparar evento').first().json; return `Motivo: ${d.motivo}\\nCanal: ${d.canal}\\nTeléfono: ${d.telefono || '-'}\\nContacto dejado: ${d.contacto || '-'}\\n\\n${d.resumen}\\n\\nDerivación: ${d.id_derivacion}`; })() }}",
+    "options": {
+     "appendAttribution": false
+    }
+   },
+   "id": "3cd55a45-63ba-5185-98a3-0531e6f969a5",
+   "name": "Avisar al consultor",
+   "type": "n8n-nodes-base.gmail",
+   "typeVersion": 2.1,
+   "position": [
+    1100,
+    0
+   ],
+   "onError": "continueRegularOutput",
+   "disabled": true
+  },
+  {
+   "parameters": {
+    "jsCode": "const d = $('Preparar evento').first().json;\nreturn [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,\n  mensaje: d.canal === 'whatsapp' ? 'Aviso enviado. Decí que el consultor se va a comunicar por este WhatsApp, sin plazos.'\n    : (d.contacto ? 'Aviso enviado con el contacto que dejó. Decí que el consultor le va a escribir ahí, sin plazos.'\n                  : 'Aviso enviado sin datos de contacto. Decí que el consultor no va a tener cómo responderle a menos que vuelva a escribir.') } }];"
+   },
+   "id": "666ebb59-c736-5e32-8e44-4c70fd3f853e",
+   "name": "Devolver",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1320,
+    0
+   ]
+  }
+ ],
+ "connections": {
+  "Entrada": {
+   "main": [
+    [
+     {
+      "node": "Normalizar",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Normalizar": {
+   "main": [
+    [
+     {
+      "node": "Guardar derivación",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Guardar derivación": {
+   "main": [
+    [
+     {
+      "node": "Preparar evento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Preparar evento": {
+   "main": [
+    [
+     {
+      "node": "Registrar evento",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar evento": {
+   "main": [
+    [
+     {
+      "node": "Avisar al consultor",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Avisar al consultor": {
+   "main": [
+    [
+     {
+      "node": "Devolver",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ },
+ "settings": {
+  "executionOrder": "v1",
+  "callerPolicy": "workflowsFromSameOwner",
+  "timezone": "America/Argentina/Buenos_Aires",
+  "errorWorkflow": "ID_DEL_FLUJO_ERRORES"
+ }
+}
