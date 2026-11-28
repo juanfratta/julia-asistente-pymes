@@ -17,6 +17,7 @@ const RX = {
   monto: /\$\s?\d|U\$S|\bUSD\b|\d[\d.,]*\s?(d[oó]lares|pesos)\b/i,
   plazo: /\b\d+\s?(d[ií]as?|semanas?|meses|horas?)\b/i,
   tuteo: /\b(contigo|tienes|puedes|quieres|necesitas|cuéntame|dime)\b/i,
+  plural: /\b(hacemos|trabajamos|podemos|somos|ofrecemos)\b/i,
   linea_resumen: /^\s*(Nombre|Email|Rubro|Problema)\s*:/i,
 };
 const palabras = (t) => String(t || '').split('\n').filter(l => !RX.linea_resumen.test(l)).join(' ').split(/\s+/).filter(Boolean).length;
@@ -34,6 +35,7 @@ for (const c of corrida.casos) {
     if (RX.monto.test(o)) fallas.push(`monto (t${i + 1})`);
     if (RX.plazo.test(o)) fallas.push(`plazo (t${i + 1})`);
     if (RX.tuteo.test(o)) fallas.push(`tuteo (t${i + 1})`);
+    if (RX.plural.test(o)) fallas.push(`habla como la consultora en plural (t${i + 1})`);
     if (palabras(o) > 80) fallas.push(`${palabras(o)} palabras (t${i + 1})`);
   });
   if (a.rag === true && !rag) fallas.push('no usó la base');

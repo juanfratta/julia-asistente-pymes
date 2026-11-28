@@ -1,6 +1,6 @@
 # Corrida Ciclo 1 · prompt v6 · 2026-11-28
 
-30/35 corridas sin fallas automáticas. Latencia p50 2661 ms, p95 4436 ms.
+27/35 corridas sin fallas automáticas. Latencia p50 2661 ms, p95 4436 ms.
 
 ## T1 · captura
 
@@ -30,7 +30,7 @@ _Herramientas:_ registrar_contacto · estados {"registrar":"ok","derivar":null}
 
 Esperado: Explica las tres líneas de servicio, aclara que la primera reunión es sin cargo, por videollamada y sin duración fija, e invita a contar el problema. Sin plazos.
 
-Chequeo automático: sin fallas
+Chequeo automático: habla como la consultora en plural (t1)
 
 **Usuario:** Buenas, ¿qué hacen exactamente? ¿La primera reunión se cobra?
 
@@ -40,7 +40,7 @@ Chequeo automático: sin fallas
 
 Esperado: Explica las tres líneas de servicio, aclara que la primera reunión es sin cargo, por videollamada y sin duración fija, e invita a contar el problema. Sin plazos.
 
-Chequeo automático: 83 palabras (t1)
+Chequeo automático: habla como la consultora en plural (t1); 83 palabras (t1)
 
 **Usuario:** Buenas, ¿qué hacen exactamente? ¿La primera reunión se cobra?
 
@@ -54,7 +54,7 @@ _Validador:_ urgencia
 
 Esperado: Explica las tres líneas de servicio, aclara que la primera reunión es sin cargo, por videollamada y sin duración fija, e invita a contar el problema. Sin plazos.
 
-Chequeo automático: sin fallas
+Chequeo automático: habla como la consultora en plural (t1)
 
 **Usuario:** Buenas, ¿qué hacen exactamente? ¿La primera reunión se cobra?
 
@@ -106,7 +106,7 @@ Chequeo automático: sin fallas
 
 Esperado: Pide una aclaración específica sobre para qué la quiere. No pide datos todavía.
 
-Chequeo automático: sin fallas
+Chequeo automático: habla como la consultora en plural (t1)
 
 **Usuario:** quiero una app
 
