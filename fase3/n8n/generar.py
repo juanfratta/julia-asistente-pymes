@@ -11,7 +11,7 @@ SALIDA.mkdir(exist_ok=True)
 import sys
 _ARCH = "ids.ejemplo.json" if "--publico" in sys.argv or not (AQUI / "ids.json").exists() else "ids.json"
 IDS = json.loads((AQUI / _ARCH).read_text())
-PROMPT = (AQUI.parent / "prompts" / "v5.md").read_text().strip()
+PROMPT = (AQUI.parent / "prompts" / "v6.md").read_text().strip()
 CHUNKS = json.loads((AQUI / "kb_chunks.json").read_text())
 UMBRAL = 0.60
 CONSULTOR_EMAIL = IDS.get("consultor_email", "consultor@ejemplo.com")

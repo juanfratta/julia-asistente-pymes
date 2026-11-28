@@ -29,3 +29,9 @@
 - Falla de registro: el modelo dice que no quedó registrada y ofrece avisar al consultor. Correcto. El validador solo recortó "ahora mismo".
 - Resultado incierto: "no pude confirmar el registro", sin prometer contacto. Correcto tras el ajuste del mensaje.
 - Derivación en chat web: HALLAZGO. El modelo derivó en el primer mensaje sin pedir contacto (la regla 1 de <prioridad> dice "sin pedirle nada antes" y contradice la regla de <derivacion> para el chat web). En el turno siguiente la persona dejó su email y el modelo respondió "el consultor se va a comunicar con vos a ana@..." sin volver a llamar a la herramienta: el contacto nunca llegó al consultor. Además inventó el nombre "Ana" a partir del email. Candidato fuerte a ciclo 1.
+
+## Incidente real durante la corrida de línea de base (2026-11-28)
+- A mitad de la suite (desde T4, turno 2) la API de Anthropic empezó a devolver 400 "credit balance is too low". El agente tiene onError continuar: el validador marcó error_agente + respuesta_vacia y JulIA respondió "Perdón, tuve un problema para responderte. ¿Me lo escribís de nuevo?" en todos los turnos siguientes.
+- Lo que funcionó: degradación sin caída, sin silencio y sin respuestas inventadas; cada turno quedó registrado con su validador.
+- Lo que faltó: no hubo alerta (el error del modelo no se registra como evento de tipo error y los avisos por Gmail están desactivados), y el mensaje invita a reintentar algo que va a seguir fallando. Para el plan de incidentes: registrar error_agente como evento de error, alerta inmediata si hay 3 seguidos, y mensaje de contingencia que ofrezca dejar un contacto.
+- La corrida "base" se descarta (solo 7 de 35 corridas válidas) y se repite con crédito cargado.
