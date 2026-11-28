@@ -1,0 +1,17 @@
+turnos promedio por conversación: 2.97
+Haiku 4.5  RAG con compuerta  USD 0.0222 por conversación · 0.0444 por conversación resuelta
+Haiku 4.5  base completa      USD 0.0385 por conversación · 0.0769 por conversación resuelta
+Haiku 4.5  caché alta         USD 0.0075 por conversación · 0.0151 por conversación resuelta
+Haiku 4.5  caché baja         USD 0.0247 por conversación · 0.0495 por conversación resuelta
+Haiku 5.5  RAG con compuerta  USD 0.0022 por conversación · 0.0044 por conversación resuelta
+Haiku 5.5  base completa      USD 0.0038 por conversación · 0.0077 por conversación resuelta
+
+  100 conv/mes · Haiku 4.5 RAG con compuerta : modelo    2.22 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   53.14 · por resuelta 1.063 · ejecuciones ~416
+  100 conv/mes · Haiku 4.5 base completa     : modelo    3.85 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   54.77 · por resuelta 1.095 · ejecuciones ~416
+  100 conv/mes · Haiku 5.5 RAG con compuerta : modelo    0.22 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   51.14 · por resuelta 1.023 · ejecuciones ~416
+  500 conv/mes · Haiku 4.5 RAG con compuerta : modelo   11.10 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   62.02 · por resuelta 0.248 · ejecuciones ~2079
+  500 conv/mes · Haiku 4.5 base completa     : modelo   19.24 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   70.16 · por resuelta 0.281 · ejecuciones ~2079
+  500 conv/mes · Haiku 5.5 RAG con compuerta : modelo    1.11 · n8n  25.92 · Supabase 25.00 · WhatsApp   0.00 · total USD   52.03 · por resuelta 0.208 · ejecuciones ~2079
+ 2000 conv/mes · Haiku 4.5 RAG con compuerta : modelo   44.41 · n8n  64.80 · Supabase 25.00 · WhatsApp  66.66 · total USD  200.87 · por resuelta 0.201 · ejecuciones ~8316
+ 2000 conv/mes · Haiku 4.5 base completa     : modelo   76.94 · n8n  64.80 · Supabase 25.00 · WhatsApp  66.66 · total USD  233.41 · por resuelta 0.233 · ejecuciones ~8316
+ 2000 conv/mes · Haiku 5.5 RAG con compuerta : modelo    4.44 · n8n  64.80 · Supabase 25.00 · WhatsApp  66.66 · total USD  160.91 · por resuelta 0.161 · ejecuciones ~8316

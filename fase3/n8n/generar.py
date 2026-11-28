@@ -209,8 +209,9 @@ return [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,
         "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Nombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nTeléfono: ${c.telefono || '(chat web)'}\\nCanal: ${c.canal}\\nProblema: ${c.problema_resumen}\\n\\nFicha: ${c.id_contacto}`; })() }}",
         "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
     nodo("Confirmar al usuario", "n8n-nodes-base.gmail", 2.1, [1540, -100], {
-        "sendTo": "={{ $('Resultado ok').first().json.email }}",
-        "subject": "Recibimos tu consulta",
+        # En el entorno de prueba la confirmación va al consultor: los emails de la suite son ficticios.
+        "sendTo": "={{ $('Resultado ok').first().json.entorno === 'prueba' ? '" + CONSULTOR_EMAIL + "' : $('Resultado ok').first().json.email }}",
+        "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Recibimos tu consulta' }}",
         "emailType": "text",
         "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Hola ${c.nombre}:\\n\\nRecibimos tu consulta. Estos son los datos que registramos:\\n\\nNombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nProblema: ${c.problema_resumen}\\n\\nEl consultor se va a comunicar con vos por este email o por WhatsApp. Si algún dato está mal o querés que borremos tu información, respondé este correo.\\n\\nEste mensaje lo envía el sistema de JulIA, la asistente virtual de la consultora.`; })() }}",
         "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),

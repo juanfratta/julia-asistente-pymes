@@ -130,8 +130,14 @@
     1100,
     -100
    ],
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "ID_CREDENCIAL",
+     "name": "Gmail JulIA"
+    }
+   },
    "onError": "continueRegularOutput",
-   "disabled": true
+   "disabled": false
   }
  ],
  "connections": {

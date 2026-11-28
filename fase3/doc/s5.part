@@ -1,0 +1,18 @@
+<h2>Referencias</h2>
+<div class="refs">
+<p>Anthropic. (2025, 15 de octubre). <i>Introducing Claude Haiku 4.5</i>. https://www.anthropic.com/news/claude-haiku-4-5</p>
+<p>Anthropic. (s. f.). <i>Prompt caching</i>. Claude Platform Docs. Recuperado el 28 de noviembre de 2026, de https://platform.claude.com/docs/en/build-with-claude/prompt-caching</p>
+<p>CloudZero. (2026). <i>n8n pricing</i>. Recuperado el 28 de noviembre de 2026, de https://www.cloudzero.com/blog/n8n-pricing/</p>
+<p>Fratta, J. (2026). <i>julia-asistente-pymes</i> [Repositorio de código]. GitHub. https://github.com/juanfratta/julia-asistente-pymes</p>
+<p>Google. (2025). <i>Gemini Embedding now generally available in the Gemini API</i>. Google for Developers Blog. https://developers.googleblog.com/en/gemini-embedding-available-gemini-api/</p>
+<p>Ley 25.326 de Protección de los Datos Personales. (2000). <i>Boletín Oficial de la República Argentina</i>, 2 de noviembre de 2000.</p>
+<p>Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., &amp; Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. En <i>Advances in Neural Information Processing Systems 33</i> (pp. 9459–9474). Curran Associates. https://arxiv.org/abs/2005.11401</p>
+<p>Meta. (s. f.). <i>Pricing on the WhatsApp Business Platform</i>. Meta for Developers. Recuperado el 28 de noviembre de 2026, de https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing</p>
+<p>SleekFlow. (2026). <i>WhatsApp Business API pricing</i>. Recuperado el 28 de noviembre de 2026, de https://help.sleekflow.io/en_US/daftar-harga</p>
+<p>Supabase. (s. f.). <i>Pricing</i>. Recuperado el 28 de noviembre de 2026, de https://supabase.com/pricing</p>
+<p>TechRepublic. (2026, 9 de octubre). <i>Anthropic launches Claude Haiku 5.5 with API prices starting at $0.10</i>. https://www.techrepublic.com/article/news-anthropic-claude-haiku-5-5-api-pricing/</p>
+</div>
+
+<h2 class="annex">Anexo: system prompt de producción (v7)</h2>
+<p>Este es el texto completo de la versión desplegada. Las dos líneas del bloque de contexto del turno las completa n8n en cada mensaje con el canal y con si el contacto ya está registrado. Las versiones v5 y v6, y las cuatro de la fase 2, están en el repositorio.</p>
+<pre class="prompt"><!--PROMPT--></pre>

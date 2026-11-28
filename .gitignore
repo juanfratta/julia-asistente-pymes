@@ -5,3 +5,4 @@ fase3/n8n/ids.json
 *.local.*
 node_modules/
 __pycache__/
+fase3/doc/body.html

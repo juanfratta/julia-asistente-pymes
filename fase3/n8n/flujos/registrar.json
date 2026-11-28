@@ -234,13 +234,19 @@
     1320,
     -100
    ],
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "ID_CREDENCIAL",
+     "name": "Gmail JulIA"
+    }
+   },
    "onError": "continueRegularOutput",
-   "disabled": true
+   "disabled": false
   },
   {
    "parameters": {
-    "sendTo": "={{ $('Resultado ok').first().json.email }}",
-    "subject": "Recibimos tu consulta",
+    "sendTo": "={{ $('Resultado ok').first().json.entorno === 'prueba' ? 'consultor@ejemplo.com' : $('Resultado ok').first().json.email }}",
+    "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Recibimos tu consulta' }}",
     "emailType": "text",
     "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Hola ${c.nombre}:\\n\\nRecibimos tu consulta. Estos son los datos que registramos:\\n\\nNombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nProblema: ${c.problema_resumen}\\n\\nEl consultor se va a comunicar con vos por este email o por WhatsApp. Si algún dato está mal o querés que borremos tu información, respondé este correo.\\n\\nEste mensaje lo envía el sistema de JulIA, la asistente virtual de la consultora.`; })() }}",
     "options": {
@@ -255,8 +261,14 @@
     1540,
     -100
    ],
+   "credentials": {
+    "gmailOAuth2": {
+     "id": "ID_CREDENCIAL",
+     "name": "Gmail JulIA"
+    }
+   },
    "onError": "continueRegularOutput",
-   "disabled": true
+   "disabled": false
   },
   {
    "parameters": {

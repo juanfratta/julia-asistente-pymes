@@ -20,6 +20,10 @@
   "anthropicApi": {
    "id": "ID_CREDENCIAL",
    "name": "Anthropic JulIA"
+  },
+  "gmailOAuth2": {
+   "id": "ID_CREDENCIAL",
+   "name": "Gmail JulIA"
   }
  },
  "consultor_email": "consultor@ejemplo.com"
