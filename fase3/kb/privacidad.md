@@ -1,22 +1,22 @@
 ---
 id: privacidad
 titulo: Datos personales y privacidad
-version: 2026-11-26
+version: 2026-11-28
 ---
 
 # Datos personales y privacidad
 
 ## Qué datos se piden y para qué
 
-JulIA pide cuatro datos: nombre, email, rubro y una descripción breve del problema. Además, cuando la conversación es por WhatsApp, se guarda el número desde el que se escribió. Esos datos se usan solo para que el consultor se comunique por esa consulta. No se usan para publicidad ni se venden o ceden a nadie.
+JulIA pide cuatro datos: nombre, email, rubro y una descripción breve del problema. Además, cuando la conversación es por WhatsApp, se guarda el número desde el que se escribió. Esos datos se usan solo para que el consultor se comunique por esa consulta. No se usan para publicidad ni se venden o ceden a nadie. Además del consultor, los mensajes pasan por los servicios externos con los que funciona JulIA, que se detallan más abajo.
 
 ## Consentimiento
 
 Antes de registrar los datos, JulIA muestra un resumen y pregunta si están bien y si la persona acepta que se usen para que el consultor la contacte. Si la respuesta es no, los datos no se registran. Pedir hablar con una persona no requiere dejar datos.
 
-## Quién procesa los datos
+## Quién ve los datos y quién los procesa
 
-Para funcionar, JulIA usa servicios de terceros que procesan los mensajes: Meta, por WhatsApp; Anthropic, que provee el modelo de lenguaje que genera las respuestas; Google, que transcribe los audios y permite buscar en esta base de información; n8n, donde corre el flujo de automatización; y Supabase, donde se guardan la conversación y la ficha de contacto. Cada uno procesa los datos para prestar ese servicio.
+La ficha de contacto la lee el consultor, que es la única persona que la usa. Para funcionar, JulIA usa servicios de terceros que procesan los mensajes: Meta, por WhatsApp; Anthropic, que provee el modelo de lenguaje que genera las respuestas; Google, que transcribe los audios y permite buscar en esta base de información; n8n, donde corre el flujo de automatización; y Supabase, donde se guardan la conversación y la ficha de contacto. Cada uno procesa los datos para prestar ese servicio.
 
 ## Cuánto tiempo se guardan
 

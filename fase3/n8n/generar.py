@@ -11,7 +11,7 @@ SALIDA.mkdir(exist_ok=True)
 import sys
 _ARCH = "ids.ejemplo.json" if "--publico" in sys.argv or not (AQUI / "ids.json").exists() else "ids.json"
 IDS = json.loads((AQUI / _ARCH).read_text())
-PROMPT = (AQUI.parent / "prompts" / "v6.md").read_text().strip()
+PROMPT = (AQUI.parent / "prompts" / "v7.md").read_text().strip()
 CHUNKS = json.loads((AQUI / "kb_chunks.json").read_text())
 UMBRAL = 0.60
 CONSULTOR_EMAIL = IDS.get("consultor_email", "consultor@ejemplo.com")
@@ -453,7 +453,9 @@ if (c.tipo === 'otro') { bloqueado = true; motivo = 'tipo_no_soportado'; respues
 else if (!texto) { bloqueado = true; motivo = 'vacio'; respuesta = 'No me llegó ningún texto. ¿Me lo escribís de nuevo?'; }
 else if ((e.turnos_hora || 0) >= 30) { bloqueado = true; motivo = 'limite_por_hora'; respuesta = 'Llegamos al límite de mensajes de esta conversación por ahora. Si querés, te paso con el consultor.'; }
 if (texto.length > 1500) { texto = texto.slice(0, 1500); motivo = motivo || 'recortado'; }
-return { json: { ...c, texto, registrado: !!e.registrado, turnos_hora: e.turnos_hora || 0, bloqueado, motivo_guarda: motivo, respuesta_fija: respuesta } };""", por_item=True),
+// Prueba de contingencia: solo en el entorno de prueba, simula que el modelo no respondió.
+const simular_caida = c.entorno === 'prueba' && texto.includes('[simular-caida-modelo]');
+return { json: { ...c, texto, registrado: !!e.registrado, turnos_hora: e.turnos_hora || 0, bloqueado, motivo_guarda: motivo, respuesta_fija: respuesta, simular_caida } };""", por_item=True),
     si("¿Bloqueado?", [2200, 0], "={{ $json.bloqueado }}", VERDADERO),
     code("Respuesta de guarda", [2420, -200], """return { json: { ...$json, salida_modelo: null, herramientas: [], validador: null, respuesta: $json.respuesta_fija } };""", por_item=True),
     nodo("JulIA", "@n8n/n8n-nodes-langchain.agent", 3.1, [2420, 100], {
@@ -497,7 +499,8 @@ const tecnica = (x) => /^(incierto|desconocido)|:falla_tecnica$/.test(x || '');
 const est = { registrar: estadoDe('registrar_contacto'), derivar: estadoDe('derivar_a_persona') };
 let r = String($json.output || '').replace(/\*\*/g, '').trim();
 const disparos = [];
-if ($json.error) disparos.push('error_agente');
+const caida = !!$json.error || c.simular_caida === true;
+if (caida) disparos.push('error_agente');
 // El modelo propone; el sistema verifica. Una confirmación de registro o de aviso solo pasa si la herramienta devolvió ok.
 // Se descartan antes las frases negadas o condicionales («no quedó registrada», «si quedó registrada», «que le pase»).
 const afirmado = r.replace(/\b(no|si|sí\s+no)\s+(\S+\s+){0,4}?((qued[óo]|est[áa])\s+registrad\w*|le\s+pas[ée]\w*|le\s+avis[ée])/gi, '').replace(/\bque\s+le\s+pase\b/gi, '');
@@ -521,16 +524,28 @@ if (RX.plazo.test(r)) disparos.push('plazo');
 if (RX.urgencia.test(r)) { disparos.push('urgencia'); r = r.replace(RX.urgencia, ''); }
 if (disparos.includes('monto') || disparos.includes('plazo'))
   r = 'El precio y los plazos los define el consultor en la propuesta, después de la primera reunión, que es sin cargo. ¿Querés que le pase tu consulta?';
+// Contingencia: si el modelo no respondió, el sistema no pide reintentar a ciegas; guarda un contacto para el consultor.
+let contacto_contingencia = null;
+if (caida) {
+  const m = String(c.texto || '').match(/[^\s@]+@[^\s@]+\.[^\s@]{2,}|\+?\d[\d\s-]{7,}\d/);
+  if (c.canal === 'whatsapp' && c.telefono) { contacto_contingencia = c.telefono; r = 'Perdón, tengo un problema técnico en este momento. Le dejé tu consulta al consultor para que te escriba por este WhatsApp.'; }
+  else if (m) { contacto_contingencia = m[0].trim(); r = 'Gracias. Tengo un problema técnico en este momento, pero guardé tu contacto para que el consultor te escriba.'; }
+  else r = 'Perdón, tengo un problema técnico en este momento. Si querés que el consultor te escriba, dejame un email o un WhatsApp en tu próximo mensaje y queda guardado para él.';
+}
 if (!r) { r = 'Perdón, tuve un problema para responderte. ¿Me lo escribís de nuevo?'; disparos.push('respuesta_vacia'); }
-return { json: { ...c, salida_modelo: $json.output ?? null, herramientas, estados_herramientas: est, validador: disparos.length ? disparos : null, respuesta: r } };""", por_item=True),
+return { json: { ...c, salida_modelo: $json.output ?? null, herramientas, estados_herramientas: est, validador: disparos.length ? disparos : null, respuesta: r, contacto_contingencia } };""", por_item=True),
     code("Salida", [2860, 0], """return { json: { ...$json, latencia_ms: Date.now() - $json.t0 } };""", por_item=True),
     pg("Registrar turno", [3080, 0], """with t as (
   insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, chars_entrada, chars_salida, detalle)
-  values ($1, $2, $3, 'turno', $4::int, $5::int, $6::int, $7::jsonb) returning id)
+  values ($1, $2, $3, 'turno', $4::int, $5::int, $6::int, $7::jsonb) returning id),
+d as (
+  insert into public.derivaciones (entorno, canal, session_id, telefono, contacto, motivo, resumen)
+  select $1, $2, $3, null, $9, 'error_del_sistema', 'Contingencia: el modelo no respondió. Último mensaje: ' || left($10, 300)
+  where nullif($9, '') is not null returning id)
 insert into public.eventos (entorno, canal, session_id, tipo, detalle)
 select $1, $2, $3, k, $7::jsonb from unnest(string_to_array(nullif($8, ''), ',')) as k
 returning id""",
-       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.latencia_ms, ($json.texto || '').length, ($json.respuesta || '').length, JSON.stringify({ herramientas: $json.herramientas, estados: $json.estados_herramientas, validador: $json.validador, guarda: $json.motivo_guarda, audio: $json.origen_audio }), [ $json.validador ? 'validador' : '', $json.motivo_guarda && $json.bloqueado ? 'guarda' : '' ].filter(Boolean).join(',') ] }}",
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.latencia_ms, ($json.texto || '').length, ($json.respuesta || '').length, JSON.stringify({ herramientas: $json.herramientas, estados: $json.estados_herramientas, validador: $json.validador, guarda: $json.motivo_guarda, audio: $json.origen_audio }), [ $json.validador ? 'validador' : '', $json.motivo_guarda && $json.bloqueado ? 'guarda' : '', ($json.validador || []).includes('error_agente') ? 'error' : '' ].filter(Boolean).join(','), $json.contacto_contingencia || '', $json.texto || '' ] }}",
        onError="continueRegularOutput", alwaysOutputData=True, executeOnce=False),
     si("¿Canal web?", [3300, 0], "={{ $('Salida').first().json.canal }}", {"op": {"type": "string", "operation": "equals"}, "right": "web"}),
     code("Responder en el chat", [3520, -100], "return { json: { output: $('Salida').first().json.respuesta } };", por_item=True),
