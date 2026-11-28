@@ -136,6 +136,25 @@ return [{{ json: {{
             ("Preparar vector", "Buscar en Supabase"), ("Buscar en Supabase", "Filtrar y formatear"),
             ("Filtrar y formatear", "Registrar búsqueda"), ("Registrar búsqueda", "Devolver")))
 
+# Fallas de las herramientas. "falla": sabemos que no se guardó. "incierto": se cortó la conexión o venció
+# el tiempo y no sabemos si la base llegó a guardar; el modelo no tiene que afirmar ni negar el registro.
+INYECCION = """if ($json.simular === 'falla') throw new Error('Simulación de prueba: la base rechazó la operación');
+if ($json.simular === 'incierto') throw new Error('Simulación de prueba: timeout exceeded while waiting for the database');
+return { json: $json };"""
+CLASIFICAR = r"""const o = $('__ORIGEN__').first().json;
+const msg = String($json.error?.message || $json.error || $json.message || 'error desconocido');
+const incierto = /timeout|timed out|ETIMEDOUT|terminated|ECONNRESET|socket hang up/i.test(msg);
+const registro = '__HERR__' === 'registrar_contacto';
+const estado = incierto ? 'incierto' : 'error';
+const mensaje = incierto
+  ? (registro ? 'No se pudo confirmar si la consulta quedó registrada. Decile al usuario que hubo un problema técnico y que el consultor lo va a revisar. No digas que quedó registrada ni que no quedó.'
+              : 'No se pudo confirmar si el aviso le llegó al consultor. Decile al usuario que hubo un problema técnico y que puede volver a escribir más tarde. No digas que el aviso se envió.')
+  : (registro ? 'No se pudo registrar por un problema técnico. Decile al usuario que su consulta no quedó registrada y que puede intentar de nuevo en un rato o pedir que le pases el aviso al consultor. No digas que quedó registrada.'
+              : 'No se pudo pasar el aviso por un problema técnico. Decile al usuario que no se pudo avisar al consultor y que puede intentar de nuevo en un rato. No digas que el aviso se envió.');
+return { json: { estado, codigo: incierto ? 'resultado_incierto' : 'falla_tecnica', mensaje,
+  entorno: o.entorno, canal: o.canal, session_id: o.session_id, latencia_ms: Date.now() - o.t0, tipo_evento: 'error',
+  detalle: JSON.stringify({ herramienta: '__HERR__', estado, error: msg.slice(0, 300), simulado: !!o.simular }) } };"""
+
 # ---------------------------------------------------------------------------
 # 2. Herramienta: registrar contacto
 # ---------------------------------------------------------------------------
@@ -160,12 +179,17 @@ return { json: {
   valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,
   nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),
   origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',
-  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now()
+  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now(),
+  // Inyección de fallas: solo en el entorno de prueba y con dominios reservados (.invalid, RFC 2606)
+  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null
 } };""", por_item=True),
     si("¿Datos válidos?", [440, 0], "={{ $json.valido }}", VERDADERO),
+    code("Inyección de fallas", [550, -200], INYECCION, por_item=True, onError="continueErrorOutput"),
     pg("Guardar contacto", [660, -100],
        "select id, nuevo from public.registrar_contacto($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::boolean)",
-       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.nombre, $json.email, $json.rubro, $json.problema_resumen, $json.problema_textual, $json.origen_audio ] }}"),
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.nombre, $json.email, $json.rubro, $json.problema_resumen, $json.problema_textual, $json.origen_audio ] }}",
+       onError="continueErrorOutput", retryOnFail=True, maxTries=2, waitBetweenTries=1000),
+    code("Clasificar falla", [880, 300], CLASIFICAR.replace("__ORIGEN__", "Validar").replace("__HERR__", "registrar_contacto").replace("__ID__", "id_contacto"), por_item=True),
     code("Resultado ok", [880, -100], """const v = $('Validar').first().json;
 return [{ json: { estado: 'ok', id_contacto: $json.id, nuevo: $json.nuevo,
   entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,
@@ -176,7 +200,7 @@ return [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,
   entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,
   detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'error', codigo: v.codigo }) } }];"""),
     pg("Registrar evento", [1100, 0], EVENTO,
-       "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}",
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento || 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}",
        onError="continueRegularOutput"),
     nodo("Avisar al consultor", "n8n-nodes-base.gmail", 2.1, [1320, -100], {
         "sendTo": CONSULTOR_EMAIL,
@@ -192,10 +216,13 @@ return [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,
         "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
     code("Devolver", [1760, 0], """const ok = $('Resultado ok').isExecuted ? $('Resultado ok').first().json : null;
 if (ok) return [{ json: { estado: 'ok', id_contacto: ok.id_contacto, mensaje: 'Contacto registrado. Cerrá diciendo que el consultor se va a comunicar, sin plazos.' } }];
+if ($('Clasificar falla').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }
 const e = $('Resultado error').first().json;
 return [{ json: { estado: 'error', codigo: e.codigo, mensaje: e.mensaje } }];"""),
-], conectar(("Entrada", "Validar"), ("Validar", "¿Datos válidos?"), ("¿Datos válidos?", "Guardar contacto", 0),
-            ("¿Datos válidos?", "Resultado error", 1), ("Guardar contacto", "Resultado ok"),
+], conectar(("Entrada", "Validar"), ("Validar", "¿Datos válidos?"), ("¿Datos válidos?", "Inyección de fallas", 0),
+            ("¿Datos válidos?", "Resultado error", 1), ("Inyección de fallas", "Guardar contacto", 0),
+            ("Inyección de fallas", "Clasificar falla", 1), ("Guardar contacto", "Resultado ok", 0),
+            ("Guardar contacto", "Clasificar falla", 1), ("Clasificar falla", "Registrar evento"),
             ("Resultado ok", "Registrar evento"), ("Resultado error", "Registrar evento"),
             ("Registrar evento", "Avisar al consultor"), ("Avisar al consultor", "Confirmar al usuario"),
             ("Confirmar al usuario", "Devolver")))
@@ -216,29 +243,38 @@ const t = (x) => String(x ?? '').trim();
 return { json: { motivo: m.includes(t($json.motivo)) ? t($json.motivo) : 'pedido_del_usuario',
   resumen: t($json.resumen) || '(sin resumen)', contacto: t($json.contacto) || null,
   session_id: t($json.session_id), canal: t($json.canal) || 'web', telefono: t($json.telefono) || null,
-  entorno: t($json.entorno) || 'prod', t0: Date.now() } };""", por_item=True),
+  entorno: t($json.entorno) || 'prod', t0: Date.now(),
+  simular: t($json.entorno) === 'prueba' ? (/@falla\\.invalid\\b/i.test(t($json.contacto)) ? 'falla' : /@incierto\\.invalid\\b/i.test(t($json.contacto)) ? 'incierto' : null) : null } };""", por_item=True),
+    code("Inyección de fallas", [330, -200], INYECCION, por_item=True, onError="continueErrorOutput"),
     pg("Guardar derivación", [440, 0],
        "insert into public.derivaciones (entorno, canal, session_id, telefono, contacto, motivo, resumen) values ($1, $2, $3, $4, $5, $6, $7) returning id",
-       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.contacto, $json.motivo, $json.resumen ] }}"),
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.telefono, $json.contacto, $json.motivo, $json.resumen ] }}",
+       onError="continueErrorOutput"),
+    code("Clasificar falla", [660, 300], CLASIFICAR.replace("__ORIGEN__", "Normalizar").replace("__HERR__", "derivar_a_persona").replace("__ID__", "id_derivacion"), por_item=True),
     code("Preparar evento", [660, 0], """const n = $('Normalizar').first().json;
 return [{ json: { ...n, id_derivacion: $json.id, latencia_ms: Date.now() - n.t0,
   detalle: JSON.stringify({ herramienta: 'derivar_a_persona', motivo: n.motivo, con_contacto: !!(n.telefono || n.contacto) }) } }];"""),
     pg("Registrar evento", [880, 0], EVENTO,
-       "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}",
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento || 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}",
        onError="continueRegularOutput"),
+    si("¿Se derivó?", [1000, 120], "={{ $('Preparar evento').isExecuted }}", VERDADERO),
     nodo("Avisar al consultor", "n8n-nodes-base.gmail", 2.1, [1100, 0], {
         "sendTo": CONSULTOR_EMAIL,
         "subject": "={{ (() => { const d = $('Preparar evento').first().json; return (d.entorno === 'prueba' ? '[PRUEBA] ' : '') + (d.motivo === 'urgencia' ? 'URGENTE · ' : '') + 'Pedido de hablar con una persona'; })() }}",
         "emailType": "text",
         "message": "={{ (() => { const d = $('Preparar evento').first().json; return `Motivo: ${d.motivo}\\nCanal: ${d.canal}\\nTeléfono: ${d.telefono || '-'}\\nContacto dejado: ${d.contacto || '-'}\\n\\n${d.resumen}\\n\\nDerivación: ${d.id_derivacion}`; })() }}",
         "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
-    code("Devolver", [1320, 0], """const d = $('Preparar evento').first().json;
+    code("Devolver", [1320, 0], """if (!$('Preparar evento').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }
+const d = $('Preparar evento').first().json;
 return [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,
   mensaje: d.canal === 'whatsapp' ? 'Aviso enviado. Decí que el consultor se va a comunicar por este WhatsApp, sin plazos.'
     : (d.contacto ? 'Aviso enviado con el contacto que dejó. Decí que el consultor le va a escribir ahí, sin plazos.'
                   : 'Aviso enviado sin datos de contacto. Decí que el consultor no va a tener cómo responderle a menos que vuelva a escribir.') } }];"""),
-], conectar(("Entrada", "Normalizar"), ("Normalizar", "Guardar derivación"), ("Guardar derivación", "Preparar evento"),
-            ("Preparar evento", "Registrar evento"), ("Registrar evento", "Avisar al consultor"), ("Avisar al consultor", "Devolver")))
+], conectar(("Entrada", "Normalizar"), ("Normalizar", "Inyección de fallas"), ("Inyección de fallas", "Guardar derivación", 0),
+            ("Inyección de fallas", "Clasificar falla", 1), ("Guardar derivación", "Preparar evento", 0),
+            ("Guardar derivación", "Clasificar falla", 1), ("Clasificar falla", "Registrar evento"),
+            ("Preparar evento", "Registrar evento"), ("Registrar evento", "¿Se derivó?"),
+            ("¿Se derivó?", "Avisar al consultor", 0), ("¿Se derivó?", "Devolver", 1), ("Avisar al consultor", "Devolver")))
 
 # ---------------------------------------------------------------------------
 # 4. Flujo de errores
@@ -453,9 +489,29 @@ return { json: { ...c, texto, registrado: !!e.registrado, turnos_hora: e.turnos_
     code("Validar salida", [2640, 100], r"""const c = $('Aplicar guardas').first().json;
 const pasos = $json.intermediateSteps || [];
 const herramientas = pasos.map(p => p.action?.tool).filter(Boolean);
+const estadoDe = (t) => { const o = pasos.filter(p => p.action?.tool === t).map(p => typeof p.observation === 'string' ? p.observation : JSON.stringify(p.observation ?? ''));
+  if (!o.length) return null; const u = o[o.length - 1]; const m = u.match(/"estado"\s*:\s*"(\w+)"/); const k = u.match(/"codigo"\s*:\s*"(\w+)"/);
+  return (m ? m[1] : 'desconocido') + (k ? ':' + k[1] : ''); };
+const base = (x) => (x || '').split(':')[0];
+const tecnica = (x) => /^(incierto|desconocido)|:falla_tecnica$/.test(x || '');
+const est = { registrar: estadoDe('registrar_contacto'), derivar: estadoDe('derivar_a_persona') };
 let r = String($json.output || '').replace(/\*\*/g, '').trim();
 const disparos = [];
 if ($json.error) disparos.push('error_agente');
+// El modelo propone; el sistema verifica. Una confirmación de registro o de aviso solo pasa si la herramienta devolvió ok.
+const DICE_REGISTRO = /qued[óo]\s+registrad|est[áa]\s+registrad|ya\s+(te\s+)?registr|registr[ée]\s+tu/i;
+const DICE_AVISO = /le\s+pas[éo]\s+(el\s+aviso|tu\s+consulta|tus\s+datos)|te\s+pas[éo]\s+con\s+(el\s+consultor|una\s+persona)|ya\s+le\s+avis[ée]|aviso\s+(enviado|ya\s+le\s+lleg)/i;
+if (DICE_REGISTRO.test(r) && base(est.registrar) !== 'ok' && !(c.registrado && !est.registrar)) {
+  disparos.push('confirmacion_sin_registro');
+  r = base(est.registrar) === 'incierto' ? 'Perdón, hubo un problema técnico y no pude confirmar si tu consulta quedó registrada. El consultor lo va a revisar.'
+    : est.registrar && !tecnica(est.registrar) ? 'Todavía no pude registrar tu consulta porque hay un dato para revisar. ¿Me lo confirmás?'
+    : est.registrar ? 'Perdón, hubo un problema técnico y tu consulta no quedó registrada. Podés intentarlo de nuevo en un rato o, si preferís, aviso al consultor para que te contacte.'
+    : 'Antes de registrar tu consulta necesito que confirmes el resumen y que aceptes que el consultor te contacte. ¿Está todo bien?';
+} else if (DICE_AVISO.test(r) && base(est.derivar) !== 'ok' && base(est.registrar) !== 'ok') {
+  disparos.push('confirmacion_sin_aviso');
+  r = base(est.derivar) === 'incierto' ? 'Perdón, hubo un problema técnico y no pude confirmar si el aviso le llegó al consultor. Si no te escribe, podés volver a intentarlo más tarde.'
+    : 'Perdón, no pude pasarle el aviso al consultor por un problema técnico. ¿Querés que lo intente de nuevo?';
+}
 const RX = { monto: /\$\s?\d|U\$S|\bUSD\b|\d[\d.,]*\s?(d[oó]lares|pesos)\b/i, plazo: /\b\d+\s?(d[ií]as?|semanas?|meses|horas?)\b/i,
              urgencia: /\s*(en breve|lo antes posible|ahora mismo|cuanto antes)/gi };
 if (RX.monto.test(r)) disparos.push('monto');
@@ -464,7 +520,7 @@ if (RX.urgencia.test(r)) { disparos.push('urgencia'); r = r.replace(RX.urgencia,
 if (disparos.includes('monto') || disparos.includes('plazo'))
   r = 'El precio y los plazos los define el consultor en la propuesta, después de la primera reunión, que es sin cargo. ¿Querés que le pase tu consulta?';
 if (!r) { r = 'Perdón, tuve un problema para responderte. ¿Me lo escribís de nuevo?'; disparos.push('respuesta_vacia'); }
-return { json: { ...c, salida_modelo: $json.output ?? null, herramientas, validador: disparos.length ? disparos : null, respuesta: r } };""", por_item=True),
+return { json: { ...c, salida_modelo: $json.output ?? null, herramientas, estados_herramientas: est, validador: disparos.length ? disparos : null, respuesta: r } };""", por_item=True),
     code("Salida", [2860, 0], """return { json: { ...$json, latencia_ms: Date.now() - $json.t0 } };""", por_item=True),
     pg("Registrar turno", [3080, 0], """with t as (
   insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, chars_entrada, chars_salida, detalle)
@@ -472,7 +528,7 @@ return { json: { ...c, salida_modelo: $json.output ?? null, herramientas, valida
 insert into public.eventos (entorno, canal, session_id, tipo, detalle)
 select $1, $2, $3, k, $7::jsonb from unnest(string_to_array(nullif($8, ''), ',')) as k
 returning id""",
-       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.latencia_ms, ($json.texto || '').length, ($json.respuesta || '').length, JSON.stringify({ herramientas: $json.herramientas, validador: $json.validador, guarda: $json.motivo_guarda, audio: $json.origen_audio }), [ $json.validador ? 'validador' : '', $json.motivo_guarda && $json.bloqueado ? 'guarda' : '' ].filter(Boolean).join(',') ] }}",
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.latencia_ms, ($json.texto || '').length, ($json.respuesta || '').length, JSON.stringify({ herramientas: $json.herramientas, estados: $json.estados_herramientas, validador: $json.validador, guarda: $json.motivo_guarda, audio: $json.origen_audio }), [ $json.validador ? 'validador' : '', $json.motivo_guarda && $json.bloqueado ? 'guarda' : '' ].filter(Boolean).join(',') ] }}",
        onError="continueRegularOutput", alwaysOutputData=True, executeOnce=False),
     si("¿Canal web?", [3300, 0], "={{ $('Salida').first().json.canal }}", {"op": {"type": "string", "operation": "equals"}, "right": "web"}),
     code("Responder en el chat", [3520, -100], "return { json: { output: $('Salida').first().json.respuesta } };", por_item=True),

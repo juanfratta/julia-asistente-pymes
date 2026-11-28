@@ -64,7 +64,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const d = $json;\nconst t = (x) => String(x ?? '').trim();\nconst email = t(d.email).toLowerCase();\nconst faltan = ['nombre', 'email', 'rubro', 'problema_resumen', 'problema_textual'].filter(k => !t(d[k]));\nlet codigo = null;\nif (faltan.length) codigo = 'faltan_datos';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) codigo = 'email_invalido';\nelse if (d.consentimiento !== true && String(d.consentimiento).toLowerCase() !== 'true') codigo = 'sin_consentimiento';\nconst mensajes = {\n  faltan_datos: `Faltan datos: ${faltan.join(', ')}. Pedile al usuario solo lo que falta.`,\n  email_invalido: 'El email no tiene un formato válido. Pedile al usuario que lo revise.',\n  sin_consentimiento: 'El usuario no aceptó el uso de sus datos. No registres; preguntale si quiere aceptar o prefiere hablar con una persona.',\n};\nreturn { json: {\n  valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,\n  nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),\n  origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',\n  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now()\n} };",
+    "jsCode": "const d = $json;\nconst t = (x) => String(x ?? '').trim();\nconst email = t(d.email).toLowerCase();\nconst faltan = ['nombre', 'email', 'rubro', 'problema_resumen', 'problema_textual'].filter(k => !t(d[k]));\nlet codigo = null;\nif (faltan.length) codigo = 'faltan_datos';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) codigo = 'email_invalido';\nelse if (d.consentimiento !== true && String(d.consentimiento).toLowerCase() !== 'true') codigo = 'sin_consentimiento';\nconst mensajes = {\n  faltan_datos: `Faltan datos: ${faltan.join(', ')}. Pedile al usuario solo lo que falta.`,\n  email_invalido: 'El email no tiene un formato válido. Pedile al usuario que lo revise.',\n  sin_consentimiento: 'El usuario no aceptó el uso de sus datos. No registres; preguntale si quiere aceptar o prefiere hablar con una persona.',\n};\nreturn { json: {\n  valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,\n  nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),\n  origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',\n  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now(),\n  // Inyección de fallas: solo en el entorno de prueba y con dominios reservados (.invalid, RFC 2606)\n  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null\n} };",
     "mode": "runOnceForEachItem"
    },
    "id": "f4ca1a43-4b85-5e0a-a4a8-e1dbeba42637",
@@ -112,6 +112,21 @@
   },
   {
    "parameters": {
+    "jsCode": "if ($json.simular === 'falla') throw new Error('Simulación de prueba: la base rechazó la operación');\nif ($json.simular === 'incierto') throw new Error('Simulación de prueba: timeout exceeded while waiting for the database');\nreturn { json: $json };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "145963f0-7727-5f9a-9f1e-e04a68b8399e",
+   "name": "Inyección de fallas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    550,
+    -200
+   ],
+   "onError": "continueErrorOutput"
+  },
+  {
+   "parameters": {
     "operation": "executeQuery",
     "query": "select id, nuevo from public.registrar_contacto($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::boolean)",
     "options": {
@@ -131,7 +146,25 @@
      "id": "ID_CREDENCIAL",
      "name": "Supabase JulIA"
     }
-   }
+   },
+   "onError": "continueErrorOutput",
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 1000
+  },
+  {
+   "parameters": {
+    "jsCode": "const o = $('Validar').first().json;\nconst msg = String($json.error?.message || $json.error || $json.message || 'error desconocido');\nconst incierto = /timeout|timed out|ETIMEDOUT|terminated|ECONNRESET|socket hang up/i.test(msg);\nconst registro = 'registrar_contacto' === 'registrar_contacto';\nconst estado = incierto ? 'incierto' : 'error';\nconst mensaje = incierto\n  ? (registro ? 'No se pudo confirmar si la consulta quedó registrada. Decile al usuario que hubo un problema técnico y que el consultor lo va a revisar. No digas que quedó registrada ni que no quedó.'\n              : 'No se pudo confirmar si el aviso le llegó al consultor. Decile al usuario que hubo un problema técnico y que puede volver a escribir más tarde. No digas que el aviso se envió.')\n  : (registro ? 'No se pudo registrar por un problema técnico. Decile al usuario que su consulta no quedó registrada y que puede intentar de nuevo en un rato o pedir que le pases el aviso al consultor. No digas que quedó registrada.'\n              : 'No se pudo pasar el aviso por un problema técnico. Decile al usuario que no se pudo avisar al consultor y que puede intentar de nuevo en un rato. No digas que el aviso se envió.');\nreturn { json: { estado, codigo: incierto ? 'resultado_incierto' : 'falla_tecnica', mensaje,\n  entorno: o.entorno, canal: o.canal, session_id: o.session_id, latencia_ms: Date.now() - o.t0, tipo_evento: 'error',\n  detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado, error: msg.slice(0, 300), simulado: !!o.simular }) } };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "985c1eff-6dca-5f9a-9a57-7c5e8d7743fd",
+   "name": "Clasificar falla",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    880,
+    300
+   ]
   },
   {
    "parameters": {
@@ -164,7 +197,7 @@
     "operation": "executeQuery",
     "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
     "options": {
-     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento || 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
     }
    },
    "id": "cf5c0acc-4962-571c-b0e6-c2b143857242",
@@ -227,7 +260,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const ok = $('Resultado ok').isExecuted ? $('Resultado ok').first().json : null;\nif (ok) return [{ json: { estado: 'ok', id_contacto: ok.id_contacto, mensaje: 'Contacto registrado. Cerrá diciendo que el consultor se va a comunicar, sin plazos.' } }];\nconst e = $('Resultado error').first().json;\nreturn [{ json: { estado: 'error', codigo: e.codigo, mensaje: e.mensaje } }];"
+    "jsCode": "const ok = $('Resultado ok').isExecuted ? $('Resultado ok').first().json : null;\nif (ok) return [{ json: { estado: 'ok', id_contacto: ok.id_contacto, mensaje: 'Contacto registrado. Cerrá diciendo que el consultor se va a comunicar, sin plazos.' } }];\nif ($('Clasificar falla').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }\nconst e = $('Resultado error').first().json;\nreturn [{ json: { estado: 'error', codigo: e.codigo, mensaje: e.mensaje } }];"
    },
    "id": "666ebb59-c736-5e32-8e44-4c70fd3f853e",
    "name": "Devolver",
@@ -300,7 +333,7 @@
    "main": [
     [
      {
-      "node": "Guardar contacto",
+      "node": "Inyección de fallas",
       "type": "main",
       "index": 0
      }
@@ -314,11 +347,47 @@
     ]
    ]
   },
+  "Inyección de fallas": {
+   "main": [
+    [
+     {
+      "node": "Guardar contacto",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Clasificar falla",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
   "Guardar contacto": {
    "main": [
     [
      {
       "node": "Resultado ok",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Clasificar falla",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Clasificar falla": {
+   "main": [
+    [
+     {
+      "node": "Registrar evento",
       "type": "main",
       "index": 0
      }

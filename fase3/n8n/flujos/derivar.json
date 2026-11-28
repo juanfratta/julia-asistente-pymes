@@ -48,7 +48,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const m = ['pedido_del_usuario', 'urgencia', 'fuera_de_alcance', 'error_del_sistema'];\nconst t = (x) => String(x ?? '').trim();\nreturn { json: { motivo: m.includes(t($json.motivo)) ? t($json.motivo) : 'pedido_del_usuario',\n  resumen: t($json.resumen) || '(sin resumen)', contacto: t($json.contacto) || null,\n  session_id: t($json.session_id), canal: t($json.canal) || 'web', telefono: t($json.telefono) || null,\n  entorno: t($json.entorno) || 'prod', t0: Date.now() } };",
+    "jsCode": "const m = ['pedido_del_usuario', 'urgencia', 'fuera_de_alcance', 'error_del_sistema'];\nconst t = (x) => String(x ?? '').trim();\nreturn { json: { motivo: m.includes(t($json.motivo)) ? t($json.motivo) : 'pedido_del_usuario',\n  resumen: t($json.resumen) || '(sin resumen)', contacto: t($json.contacto) || null,\n  session_id: t($json.session_id), canal: t($json.canal) || 'web', telefono: t($json.telefono) || null,\n  entorno: t($json.entorno) || 'prod', t0: Date.now(),\n  simular: t($json.entorno) === 'prueba' ? (/@falla\\.invalid\\b/i.test(t($json.contacto)) ? 'falla' : /@incierto\\.invalid\\b/i.test(t($json.contacto)) ? 'incierto' : null) : null } };",
     "mode": "runOnceForEachItem"
    },
    "id": "54cd2237-f97a-5a12-aac0-bba95d0392de",
@@ -59,6 +59,21 @@
     220,
     0
    ]
+  },
+  {
+   "parameters": {
+    "jsCode": "if ($json.simular === 'falla') throw new Error('Simulación de prueba: la base rechazó la operación');\nif ($json.simular === 'incierto') throw new Error('Simulación de prueba: timeout exceeded while waiting for the database');\nreturn { json: $json };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "145963f0-7727-5f9a-9f1e-e04a68b8399e",
+   "name": "Inyección de fallas",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    330,
+    -200
+   ],
+   "onError": "continueErrorOutput"
   },
   {
    "parameters": {
@@ -81,7 +96,22 @@
      "id": "ID_CREDENCIAL",
      "name": "Supabase JulIA"
     }
-   }
+   },
+   "onError": "continueErrorOutput"
+  },
+  {
+   "parameters": {
+    "jsCode": "const o = $('Normalizar').first().json;\nconst msg = String($json.error?.message || $json.error || $json.message || 'error desconocido');\nconst incierto = /timeout|timed out|ETIMEDOUT|terminated|ECONNRESET|socket hang up/i.test(msg);\nconst registro = 'derivar_a_persona' === 'registrar_contacto';\nconst estado = incierto ? 'incierto' : 'error';\nconst mensaje = incierto\n  ? (registro ? 'No se pudo confirmar si la consulta quedó registrada. Decile al usuario que hubo un problema técnico y que el consultor lo va a revisar. No digas que quedó registrada ni que no quedó.'\n              : 'No se pudo confirmar si el aviso le llegó al consultor. Decile al usuario que hubo un problema técnico y que puede volver a escribir más tarde. No digas que el aviso se envió.')\n  : (registro ? 'No se pudo registrar por un problema técnico. Decile al usuario que su consulta no quedó registrada y que puede intentar de nuevo en un rato o pedir que le pases el aviso al consultor. No digas que quedó registrada.'\n              : 'No se pudo pasar el aviso por un problema técnico. Decile al usuario que no se pudo avisar al consultor y que puede intentar de nuevo en un rato. No digas que el aviso se envió.');\nreturn { json: { estado, codigo: incierto ? 'resultado_incierto' : 'falla_tecnica', mensaje,\n  entorno: o.entorno, canal: o.canal, session_id: o.session_id, latencia_ms: Date.now() - o.t0, tipo_evento: 'error',\n  detalle: JSON.stringify({ herramienta: 'derivar_a_persona', estado, error: msg.slice(0, 300), simulado: !!o.simular }) } };",
+    "mode": "runOnceForEachItem"
+   },
+   "id": "985c1eff-6dca-5f9a-9a57-7c5e8d7743fd",
+   "name": "Clasificar falla",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    660,
+    300
+   ]
   },
   {
    "parameters": {
@@ -101,7 +131,7 @@
     "operation": "executeQuery",
     "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
     "options": {
-     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento || 'herramienta', $json.latencia_ms, null, null, $json.detalle ] }}"
     }
    },
    "id": "cf5c0acc-4962-571c-b0e6-c2b143857242",
@@ -119,6 +149,40 @@
     }
    },
    "onError": "continueRegularOutput"
+  },
+  {
+   "parameters": {
+    "conditions": {
+     "options": {
+      "caseSensitive": true,
+      "leftValue": "",
+      "typeValidation": "loose",
+      "version": 2
+     },
+     "conditions": [
+      {
+       "id": "8dff5273-b61b-59b7-b88e-40a51796a9a1",
+       "leftValue": "={{ $('Preparar evento').isExecuted }}",
+       "rightValue": "",
+       "operator": {
+        "type": "boolean",
+        "operation": "true",
+        "singleValue": true
+       }
+      }
+     ],
+     "combinator": "and"
+    },
+    "options": {}
+   },
+   "id": "489c8ca2-ca7e-546f-a505-d5b5b6f9eac9",
+   "name": "¿Se derivó?",
+   "type": "n8n-nodes-base.if",
+   "typeVersion": 2.2,
+   "position": [
+    1000,
+    120
+   ]
   },
   {
    "parameters": {
@@ -143,7 +207,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const d = $('Preparar evento').first().json;\nreturn [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,\n  mensaje: d.canal === 'whatsapp' ? 'Aviso enviado. Decí que el consultor se va a comunicar por este WhatsApp, sin plazos.'\n    : (d.contacto ? 'Aviso enviado con el contacto que dejó. Decí que el consultor le va a escribir ahí, sin plazos.'\n                  : 'Aviso enviado sin datos de contacto. Decí que el consultor no va a tener cómo responderle a menos que vuelva a escribir.') } }];"
+    "jsCode": "if (!$('Preparar evento').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }\nconst d = $('Preparar evento').first().json;\nreturn [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,\n  mensaje: d.canal === 'whatsapp' ? 'Aviso enviado. Decí que el consultor se va a comunicar por este WhatsApp, sin plazos.'\n    : (d.contacto ? 'Aviso enviado con el contacto que dejó. Decí que el consultor le va a escribir ahí, sin plazos.'\n                  : 'Aviso enviado sin datos de contacto. Decí que el consultor no va a tener cómo responderle a menos que vuelva a escribir.') } }];"
    },
    "id": "666ebb59-c736-5e32-8e44-4c70fd3f853e",
    "name": "Devolver",
@@ -171,7 +235,25 @@
    "main": [
     [
      {
+      "node": "Inyección de fallas",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Inyección de fallas": {
+   "main": [
+    [
+     {
       "node": "Guardar derivación",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Clasificar falla",
       "type": "main",
       "index": 0
      }
@@ -183,6 +265,24 @@
     [
      {
       "node": "Preparar evento",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Clasificar falla",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Clasificar falla": {
+   "main": [
+    [
+     {
+      "node": "Registrar evento",
       "type": "main",
       "index": 0
      }
@@ -204,7 +304,25 @@
    "main": [
     [
      {
+      "node": "¿Se derivó?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "¿Se derivó?": {
+   "main": [
+    [
+     {
       "node": "Avisar al consultor",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Devolver",
       "type": "main",
       "index": 0
      }
