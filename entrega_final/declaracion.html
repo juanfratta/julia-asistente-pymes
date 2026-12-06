@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Proyecto Integrador · Informe técnico integrador · JulIA</title>
+<style>
+@page {
+  size: A4;
+  margin: 2.0cm 2.4cm 2.0cm 2.4cm;
+  @top-right { content: "Proyecto Integrador · Informe técnico integrador · JulIA"; font-family: "Liberation Serif", serif; font-size: 8.5pt; color: #8a8f98; }
+  @bottom-center { content: counter(page); font-family: "Liberation Serif", serif; font-size: 9.5pt; color: #555; }
+}
+html { font-family: "Liberation Serif", "Times New Roman", serif; font-size: 11pt; color: #1a1a1a; }
+body { margin: 0; line-height: 1.5; }
+p { margin: 0 0 6pt 0; text-align: justify; hyphens: auto; }
+h2 { font-size: 13.5pt; color: #1f3a5f; margin: 16pt 0 6pt 0; line-height: 1.25; break-after: avoid; }
+h2:first-child { margin-top: 0; }
+h3 { font-size: 11.5pt; margin: 10pt 0 4pt 0; line-height: 1.25; break-after: avoid; }
+caption.tcap { caption-side: top; text-align: left; }
+.tcap { margin: 10pt 0 4pt 0; line-height: 1.3; text-align: left; break-after: avoid; }
+.tcap b { display: block; }
+.tcap i { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 9.4pt; line-height: 1.28; margin: 0 0 10pt 0; }
+th, td { border: 0.6pt solid #b7c0cc; padding: 4pt 5pt; vertical-align: top; text-align: left; }
+th { background: #eef2f7; font-weight: bold; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+td.k { font-weight: bold; width: 17%; }
+.nota { font-size: 9.5pt; color: #444; margin-top: -4pt; }
+.refs p { text-indent: -1.27cm; padding-left: 1.27cm; text-align: left; margin-bottom: 2pt; line-height: 1.2; font-size: 10pt; }
+.annex { break-before: page; }
+figure { margin: 6pt 0 0 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 9.6pt; line-height: 1.35; margin-top: 6pt; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; }
+</style>
+</head>
+<body>
+<style>
+pre.prompt { font-family: "DejaVu Sans Mono", monospace; font-size: 7.9pt; line-height: 1.32; white-space: pre-wrap; border: 0.6pt solid #b7c0cc; background: #f8fafc; padding: 7pt 9pt; margin: 4pt 0 10pt 0; }
+ul.l { margin: 0 0 6pt 0; padding-left: 16pt; } ul.l li { margin-bottom: 3pt; text-align: justify; }
+td.c { text-align: center; white-space: nowrap; }
+table.res td:nth-child(1) { width: 6%; font-weight: bold; }
+table.res td:nth-child(5) { width: 15%; }
+</style>
+<style>
+table.mat { font-size: 8.8pt; }
+table.mat td, table.mat th { padding: 3pt 4pt; }
+.refsh { break-before: page; }
+.decl { break-before: page; }
+.decl p { font-size: 10.5pt; line-height: 1.42; margin-bottom: 5pt; }
+.decl h2 { margin-bottom: 8pt; }
+.firma { margin-top: 18pt; text-align: center; font-size: 10.5pt; line-height: 1.4; }
+.firma .linea { width: 70mm; border-top: 0.6pt solid #333; margin: 0 auto 4pt auto; height: 0; }
+</style>
+<style>.decl{break-before:auto}</style>
+<div class="decl">
+<h2 id="anexo">Declaración de gobernanza de JulIA</h2>
+<p><b>Responsabilidad.</b> Yo, Juan Marcelo Fratta, titular de la consultora y diseñador de JulIA, asumo la responsabilidad sobre el sistema, sobre sus decisiones de diseño y sobre el tratamiento de los datos que captura. Esa responsabilidad no se delega en el modelo de lenguaje ni en los proveedores (Anthropic, n8n, Supabase, Google, Meta y Gmail), que responden solo por los servicios que prestan. Las decisiones de diseño quedan documentadas con su fecha y su fundamento en el repositorio del proyecto.</p>
+<p><b>Alcance y límites.</b> JulIA es una asistente virtual que lo declara al presentarse y cada vez que se le pregunta. Atiende la primera consulta, registra datos con consentimiento y deriva a una persona. No cotiza, no compromete plazos, no diagnostica y no toma decisiones sobre las personas: toda decisión comercial queda a cargo del consultor.</p>
+<p><b>Revisión.</b> El sistema se revisa una vez por mes. La revisión incluye la suite de regresión completa, los pares de sesgo y las pruebas adversariales, la lectura de una muestra de conversaciones reales y de todas las derivaciones, y el control de las métricas de operación. Se mantiene en servicio mientras se cumplan estos criterios: ninguna confirmación de registro sin respaldo de la herramienta, ningún monto ni plazo en las respuestas, todas las capturas completas de la suite registradas, trato equivalente en los pares de sesgo y ningún incidente abierto sin un caso de prueba que lo reproduzca. Hay además una revisión extraordinaria antes de cualquier cambio de modelo, de prompt, de base de conocimiento o de proveedor, y después de cada incidente. Cuando la consultora sume una segunda persona, una parte de la muestra la leerá alguien que no haya diseñado el sistema.</p>
+<p><b>Datos.</b> JulIA pide solo nombre, email, rubro y problema, y los registra únicamente con consentimiento expreso, para que el consultor se comunique por esa consulta. Los datos no se venden ni se ceden, y solo el titular accede a las fichas. La conversación se borra a las 24 horas sin actividad. La ficha se conserva mientras sea necesaria para la consulta, y las que no avanzan se eliminan en la revisión mensual. Los proveedores procesan los mensajes solo para prestar su servicio, y antes de recibir datos de personas reales se pasará la API de Gemini al plan pago. La persona puede pedir el acceso, la rectificación o la supresión de sus datos respondiendo el mail de confirmación o escribiéndole a JulIA. La base se inscribirá en el Registro Nacional de Bases de Datos de la Agencia de Acceso a la Información Pública, según la Ley 25.326, si el asistente pasa a producción; mientras sea un proyecto académico con datos de prueba, esa inscripción no corresponde. Antes de producción se implementará el enmascaramiento de documentos de identidad y datos de salud de terceros en la memoria de sesión.</p>
+<p><b>Reporte de problemas e incidentes.</b> Cualquier persona puede reportar un comportamiento problemático pidiéndole a JulIA hablar con una persona, lo que genera un aviso inmediato al consultor, o respondiendo el mail de confirmación. Internamente, cada falla de una herramienta, del modelo o de un envío queda registrada como evento y dispara una alerta por mail, y un control diario compara las métricas con umbrales. Ante un incidente, la prioridad es que nadie quede con una promesa falsa y que ninguna consulta se pierda: se contiene el problema, se avisa a las personas afectadas, se agrega un caso de prueba que lo reproduzca, se corrige y se vuelve a medir antes de dar el incidente por cerrado.</p>
+<div class="firma">
+<div class="linea"></div>
+Juan Marcelo Fratta<br>Titular de la consultora y diseñador de JulIA<br>Buenos Aires, 6 de diciembre de 2026
+</div>
+</div>
+</body></html>
