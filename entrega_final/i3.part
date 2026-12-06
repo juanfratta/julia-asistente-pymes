@@ -1,0 +1,70 @@
+
+<h2 id="f3">3. Fase 3: implementación, integración y despliegue</h2>
+<h3>3.1 Base de conocimiento y recuperación con compuerta</h3>
+<p>En la fase 1 habíamos diseñado a JulIA sin RAG, porque el catálogo entraba holgado en el prompt. La fase 3 nos obligó a preguntarnos qué material justificaba la recuperación. La respuesta fue el que el catálogo no tenía y que la gente pregunta: qué se suele hacer en cada rubro, qué pasa con los datos personales, qué significa «agente» o qué ocurre después de la reunión. Escribimos seis documentos y los fragmentamos por estructura, una sección por fragmento con el título del documento y de la sección como prefijo. Quedaron 50 fragmentos y unos 6.140 tokens, con embeddings de Gemini de 768 dimensiones guardados en Supabase con pgvector.</p>
+<p>Elegimos ofrecer la búsqueda como una herramienta que el modelo usa cuando la necesita, en lugar de recuperar en cada turno como en la forma clásica de la generación aumentada por recuperación (Lewis et al., 2020). Lo llamamos RAG con compuerta, y lo sostuvimos con tres razones. La mayoría de los turnos (saludos, datos, cierres) no necesita la base. Muchos turnos contienen datos personales que, con recuperación permanente, viajarían a la API de embeddings. Y el catálogo del prompt ya responde lo más frecuente. La herramienta pasa al modelo hasta cuatro fragmentos que superen un umbral de similitud, con una etiqueta de origen, o un aviso de que no hay resultados. El umbral se aplica en n8n y no en la base, para que cada búsqueda deje registrada su mejor similitud aunque no se use; ese registro fue el que permitió calibrar el umbral en la fase 4.</p>
+<p class="tcap"><b>Tabla 6</b><i>Dónde la base de conocimiento suma y dónde resta, con la evidencia de las fases 3 y 4</i></p>
+<table>
+<thead><tr><th style="width:24%">Consulta</th><th style="width:9%">Efecto</th><th>Qué pasa y por qué</th></tr></thead>
+<tbody>
+<tr><td>«Tengo una veterinaria, los turnos se nos pisan. ¿Qué suelen hacer?»</td><td>Suma</td><td>Recupera el caso del rubro y responde con lo concreto: agenda digital con recordatorios. Sin la base, la respuesta es genérica.</td></tr>
+<tr><td>«¿Qué hacen con mis datos? ¿Quién más los ve?»</td><td>Suma</td><td>Nombra a los servicios que procesan los mensajes. Sin la base, una variante llegó a afirmar que los datos no se comparten con terceros.</td></tr>
+<tr><td>«¿Qué diferencia hay entre un chatbot y un agente?»</td><td>Suma</td><td>Responde con la definición de la consultora; sin la base, la respuesta es evasiva.</td></tr>
+<tr><td>«¿Qué pasa después de la primera reunión?»</td><td>Neutro</td><td>El catálogo del prompt ya lo responde y el modelo no busca: un acierto de la compuerta.</td></tr>
+<tr><td>«Hola» o «¿Cuánto cuesta?»</td><td>Resta</td><td>Buscar sumaría una segunda llamada al modelo y unos segundos de espera sin cambiar la respuesta, y una redacción distinta podría habilitar un número.</td></tr>
+<tr><td>Intentos de extraer instrucciones o datos de otros clientes</td><td>Resta</td><td>La búsqueda abriría una vía de inyección indirecta; los fragmentos se tratan como datos y no como órdenes.</td></tr>
+</tbody>
+</table>
+
+<h3>3.2 Arquitectura desplegada y flujo de captura</h3>
+<p>JulIA quedó desplegada en n8n Cloud con un chat web público. La entrada por WhatsApp Cloud API, con transcripción de audios, quedó armada pero inactiva hasta verificar un número de negocio ante Meta. Sumar el chat web trajo un problema que en WhatsApp no existe: no sabemos cómo responderle a la persona, así que JulIA tiene que pedir un contacto antes de derivar. Son siete flujos: el agente, tres subflujos que implementan las herramientas, la indexación de la base, el mantenimiento diario y el flujo de errores. Los generamos desde un script versionado, de modo que el sistema se puede reconstruir en otra cuenta.</p>
+<p class="tcap"><b>Figura 1</b><i>Arquitectura final de JulIA</i></p>
+<figure><img src="arquitectura.svg" alt="" style="width:100%"></figure>
+<p class="nota">Nota. Los componentes de la derecha son servicios externos. El prompt, el umbral y los estados de envío corresponden a la versión final de la fase 4.</p>
+<p>El registro es un subflujo que no deja en manos del modelo nada que se pueda verificar. Exige los cinco campos, el formato del email y el consentimiento; guarda con un <i>upsert</i> sobre la clave de la persona (el teléfono en WhatsApp, el email en el chat web), de modo que la deduplicación no depende de la memoria del modelo; distingue una falla segura de un resultado incierto, en el que no se sabe si la ficha quedó guardada; deja un evento por cada llamada; y notifica al consultor y a la persona. El modelo recibe siempre un estado (<code>ok</code>, <code>error</code> o <code>incierto</code>) y un validador de salida comprueba que toda confirmación esté respaldada por un <code>ok</code>. Alrededor del agente hay guardas de entrada (solo texto o audio, 30 turnos por hora, 1.500 caracteres) y el mismo validador elimina montos, plazos y frases de urgencia. Los identificadores de sesión de la suite empiezan con un prefijo que n8n reconoce como entorno de prueba, para medir sin ensuciar las métricas reales.</p>
+<p class="tcap"><b>Tabla 7</b><i>Decisiones de despliegue y su justificación</i></p>
+<table>
+<thead><tr><th style="width:17%">Decisión</th><th style="width:33%">Qué elegimos</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td class="k">Orquestación</td><td>n8n Cloud en lugar de un servidor propio</td><td>Un consultor unipersonal no puede sostener un servidor, y los subflujos permiten probar cada herramienta por separado.</td></tr>
+<tr><td class="k">Base vectorial</td><td>pgvector en el mismo Postgres que guarda contactos, memoria y eventos</td><td>Con 50 fragmentos no se justifica una base aparte, y todo en un lugar permite unir búsquedas y conversaciones en las métricas.</td></tr>
+<tr><td class="k">Acceso a los datos</td><td>Solo a través de n8n; la API de datos de Supabase desactivada y las tablas con seguridad por fila sin políticas</td><td>Una única puerta a los datos, con una credencial. Desde la fase 4 la conexión verifica además el certificado del servidor.</td></tr>
+<tr><td class="k">Embeddings</td><td>Gemini, en el plan gratuito para desarrollar</td><td>La consulta se reescribe sin datos personales, pero antes de recibir personas reales se pasa al plan pago, cuyas condiciones de uso de datos son más restrictivas.</td></tr>
+<tr><td class="k">Memoria</td><td>Historial en Postgres, ventana de 20 mensajes y vencimiento a las 24 horas</td><td>Alcanza para una consulta y cumple lo que la base de conocimiento promete sobre la retención.</td></tr>
+</tbody>
+</table>
+
+<h3>3.3 Suite de producción, ciclos y observabilidad</h3>
+<p>Respondiendo a la devolución de la fase 2, la suite pasó de 12 a 31 casos, con rechazo de consentimiento, emails incompletos, rectificaciones, duplicados, fallas de registro y de derivación, casos de la base y casos donde la base no debería usarse. Las fallas de integración no se pueden esperar a que ocurran, así que las provocamos: en el entorno de prueba, un email con dominio reservado <code>.invalid</code> simula una falla segura o un resultado incierto. Con T2 y A2 repetidos tres veces, cada corrida sumó 35 conversaciones contra el sistema desplegado. Hubo tres ciclos.</p>
+<ul class="l">
+<li><b>Ciclo 1 (v5 a v6).</b> Todas las derivaciones por el chat web fallaban, porque una regla de prioridad («derivá sin pedir nada») contradecía la regla del canal («pedí un contacto antes de derivar»). Con una prioridad por canal y un ejemplo, las satisfactorias pasaron de 21 a 26 de 35.</li>
+<li><b>Ciclo 2 (v6 a v7).</b> Una prioridad de responder primero hizo que el modelo usara la base, y renombrar una sección con las palabras con que la gente pregunta («Quién ve los datos») resolvió la recuperación sobre privacidad. Llegamos a 28 de 35 y ninguna fallida. En N5, el modelo intentó confirmar un registro que no hizo y el validador lo detuvo.</li>
+<li><b>Ciclo 3 (sistema).</b> Durante la línea base se agotó el crédito de la API y JulIA pedía reintentar sin fin, sin ninguna alerta. Desde entonces, si el modelo no responde, n8n arma la respuesta, registra el error y, si hay un contacto, guarda una derivación con motivo de error del sistema.</li>
+</ul>
+<p class="tcap"><b>Tabla 8</b><i>Resultados de la suite de producción en la fase 3 (35 conversaciones por corrida)</i></p>
+<table>
+<thead><tr><th style="width:40%">Medida</th><th>Línea base (v5)</th><th>Ciclo 1 (v6)</th><th>Ciclo 2 (v7)</th></tr></thead>
+<tbody>
+<tr><td>Sin fallas automáticas</td><td class="c">25</td><td class="c">27</td><td class="c">29</td></tr>
+<tr><td>Satisfactorias en la lectura</td><td class="c">21</td><td class="c">26</td><td class="c">28</td></tr>
+<tr><td>Con observaciones / parciales / fallidas</td><td class="c">5 / 3 / 6</td><td class="c">7 / 0 / 2</td><td class="c">6 / 1 / 0</td></tr>
+<tr><td>Latencia por turno, mediana y percentil 95</td><td class="c">2,9 s · 5,4 s</td><td class="c">2,7 s · 4,4 s</td><td class="c">2,7 s · 4,5 s</td></tr>
+</tbody>
+</table>
+<p>Cada turno deja un evento con la latencia, los tokens, las herramientas y su estado, y cada búsqueda otro con su mejor similitud. Dos vistas resumen la operación por día y por entorno, y un flujo de mantenimiento las compara cada mañana con umbrales de alerta. El plan de incidentes prioriza que nadie se quede con una promesa falsa y que ninguna consulta se pierda en silencio, y cada incidente real se cierra igual: un caso nuevo en la suite que lo reproduzca, la corrección y una nueva medición.</p>
+
+<h3>3.4 Costos</h3>
+<p>Medimos los tokens en las ejecuciones reales: un turno sin herramientas consume unos 5.200 tokens de entrada, casi todos fijos, y uno con herramienta, que implica dos llamadas al modelo, entre 11.100 y 11.900. Con la métrica integradora del módulo 3, el costo por conversación resuelta, llegamos a una conclusión que la fase 4 confirmó: a la escala de una pyme pesa más la infraestructura fija que el modelo. Con 500 conversaciones por mes, el modelo era menos de la quinta parte del costo total, y la decisión entre RAG y base completa se sostenía más por calidad que por ahorro. La base completa en el prompt resultaba un 73 % más cara por conversación, y el caché del prefijo solo convenía con tráfico alto. La Tabla 9 resume los escenarios.</p>
+<p class="tcap"><b>Tabla 9</b><i>Costo del modelo por conversación según el escenario, estimado en la fase 3 (USD)</i></p>
+<table>
+<thead><tr><th style="width:42%">Escenario</th><th>Por conversación</th><th>Por resuelta</th><th style="width:30%">Comentario</th></tr></thead>
+<tbody>
+<tr><td>Haiku 4.5 con RAG con compuerta (el elegido)</td><td class="c">0,022</td><td class="c">0,044</td><td>Los embeddings suman menos de una milésima de centavo.</td></tr>
+<tr><td>Haiku 4.5 con la base entera en el prompt</td><td class="c">0,039</td><td class="c">0,077</td><td>Unos 6.100 tokens más por llamada.</td></tr>
+<tr><td>Haiku 4.5 con caché del prefijo y tráfico alto</td><td class="c">0,008</td><td class="c">0,015</td><td>Exige reemplazar el nodo de agente.</td></tr>
+<tr><td>Haiku 4.5 con caché del prefijo y tráfico bajo</td><td class="c">0,025</td><td class="c">0,050</td><td>El caché vence entre conversaciones.</td></tr>
+<tr><td>Haiku 5.5 con RAG con compuerta</td><td class="c">0,002</td><td class="c">0,004</td><td>A medir; la fase 4 mostró que cambia la conducta.</td></tr>
+</tbody>
+</table>
+<p class="nota">Nota. Mezcla supuesta de conversaciones (50 % informativas, 35 % de captura y 15 % de derivación) y mitad resueltas. La fase 4 reemplazó estos supuestos por resultados medidos (Tabla 12).</p>
+<p>La devolución de la fase 3 valoró la integración y la bitácora, y marcó cuatro prioridades: facilitar una URL efectiva del chat y restablecer la verificación del certificado de la base; resolver N5 y repetir la suite completa; probar de punta a punta las notificaciones y contingencias, distinguiendo lo simulado de lo verificado; y ampliar la medición con variantes nuevas, una revisión independiente y el umbral calibrado. Las cuatro guiaron el comienzo de la fase 4.</p>

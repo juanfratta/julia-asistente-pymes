@@ -1,0 +1,10 @@
+<style>
+table.mat { font-size: 8.8pt; }
+table.mat td, table.mat th { padding: 3pt 4pt; }
+.refsh { break-before: page; }
+.decl { break-before: page; }
+.decl p { font-size: 10.5pt; line-height: 1.42; margin-bottom: 5pt; }
+.decl h2 { margin-bottom: 8pt; }
+.firma { margin-top: 18pt; text-align: center; font-size: 10.5pt; line-height: 1.4; }
+.firma .linea { width: 70mm; border-top: 0.6pt solid #333; margin: 0 auto 4pt auto; height: 0; }
+</style>

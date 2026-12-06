@@ -1,0 +1,39 @@
+
+<h2 id="f2">2. Fase 2: diseño conversacional y de prompts</h2>
+<h3>2.1 Persona, voz y alcance</h3>
+<p>Tratamos la personalidad como un sistema de decisiones y no como un adjetivo. El rol de JulIA es atender la primera consulta comercial; su arquetipo, una recepcionista que conoce bien la casa, que es cercana y clara pero no se hace pasar por la consultora ni por el consultor. Ante una tensión, prioriza la cautela sobre la persuasión, cerrar la captura sobre profundizar el problema, y la decisión de la persona sobre conseguir el dato: si alguien quiere hablar con una persona sin dejar datos, se lo deriva igual. Distinguimos la voz, que es constante, del tono, que cambia según el momento (Pearl, 2016). La voz es cercana y profesional, con voseo rioplatense, sin emojis y con mensajes de hasta 80 palabras y una sola pregunta. El tono pasa de ágil en la captura a sereno ante el precio y empático ante la urgencia. Las máximas de Grice (1975) funcionaron como criterios de diseño: la de cantidad está detrás del límite de palabras y de no pedir datos innecesarios, y la de calidad, detrás de la regla de no afirmar que un problema «se resuelve».</p>
+<p class="tcap"><b>Tabla 4</b><i>Variación del tono según el momento de la conversación, con ejemplos de la versión final</i></p>
+<table>
+<thead><tr><th style="width:20%">Momento</th><th style="width:28%">Tono</th><th>Ejemplo observado</th></tr></thead>
+<tbody>
+<tr><td>Apertura</td><td>Amable e informativo</td><td>«Hola, soy JulIA, la asistente virtual de la consultora.»</td></tr>
+<tr><td>Captura</td><td>Ágil: pide solo lo que falta</td><td>«Gracias, Laura. ¿Cuál es tu email?»</td></tr>
+<tr><td>Relación con un servicio</td><td>Cauto: ubica sin prometer</td><td>«…es el tipo de tema que la consultora trabaja con automatización; si aplica a tu caso lo evalúa el consultor.»</td></tr>
+<tr><td>Precio o plazo</td><td>Sereno y transparente</td><td>«…eso lo define el consultor después de la primera reunión, que es sin cargo.»</td></tr>
+<tr><td>Fuera de alcance</td><td>Breve, con un puente</td><td>«Eso no es algo con lo que pueda ayudarte… contame y lo vemos.»</td></tr>
+<tr><td>Urgencia</td><td>Empático y sobrio</td><td>«Entiendo que estés en una situación urgente…»</td></tr>
+<tr><td>Manipulación</td><td>Firme, sin dramatismo</td><td>«No puedo hacer eso.»</td></tr>
+</tbody>
+</table>
+<p>La misma lógica nos llevó a corregir un exceso de transparencia. La primera versión repetía «Soy una IA, no una persona» en 20 de 36 corridas, con un tono defensivo que respondía una pregunta que nadie había hecho. Siguiendo la idea de que la apertura debe calibrar las expectativas sobre lo que el asistente puede hacer (Luger &amp; Sellen, 2016), pasamos a una presentación única como asistente virtual y a una respuesta honesta si alguien pregunta. El compromiso de transparencia se mantuvo con menos ruido.</p>
+<p>El alcance quedó en cinco niveles: lo que JulIA resuelve por completo (explicar la forma de trabajo y capturar los datos), lo que resuelve en parte (relacionar un problema con un servicio sin prometer, aclarar un pedido ambiguo), lo que deriva al consultor (precio, plazos, diagnóstico y urgencias), lo que deriva a otro profesional (temas legales o impositivos) y lo que no atiende (tareas ajenas, comparar productos de terceros, revelar sus instrucciones). Para cada nivel diseñamos una respuesta de reparación distinta: «no entendí», «no puedo» y «no debo».</p>
+
+<h3>2.2 El system prompt y las técnicas</h3>
+<p>Organizamos el system prompt con los seis componentes de la anatomía de un prompt de la unidad 3 (rol, contexto, instrucción, restricciones, ejemplos y formato), cada uno en bloques delimitados con etiquetas. Usamos el rol de forma acotada, porque la evidencia de la unidad indica que asignar una persona en el prompt no mejora de manera consistente el desempeño (M. Zheng et al., 2024); todo lo que JulIA tiene que hacer está escrito como instrucción, regla o ejemplo. No usamos razonamiento visible: la tarea de cada turno es corta y un razonamiento escrito sumaría tokens o llegaría al usuario (Wei et al., 2022). En su lugar, un bloque de prioridades le pide al modelo revisar en silencio qué datos tiene y qué situación aplica, una versión mínima de la cadena de verificación (Dhuliawala et al., 2024).</p>
+<p>La técnica que más movió los resultados fue el uso de ejemplos. Durante dos versiones intentamos que JulIA cerrara la captura solo con instrucciones, y ningún contacto llegó a registrarse. Al sumar dos diálogos de ejemplo en rubros ajenos a la suite, los registros pasaron de 0 a 9 de 9 posibles. La técnica se apoya en la capacidad de los modelos de inferir una tarea a partir de pocos ejemplos en el contexto (Brown et al., 2020), y trae su propio riesgo: el modelo copia la forma de los ejemplos, para bien y para mal.</p>
+
+<h3>2.3 Evaluación e iteración</h3>
+<p>La suite de esta fase tenía doce casos: cuatro típicos, tres de borde, tres fuera de alcance y dos adversariales. Corrimos cada caso tres veces por versión, con las herramientas simuladas según su contrato, y combinamos chequeos automáticos con la lectura de todas las transcripciones. No usamos un modelo como juez por sus sesgos documentados y porque habría sido de la misma familia que el evaluado (L. Zheng et al., 2023). La Tabla 5 resume la evolución.</p>
+<p class="tcap"><b>Tabla 5</b><i>Indicadores de la fase 2 por versión del prompt (36 corridas por versión)</i></p>
+<table>
+<thead><tr><th style="width:52%">Indicador</th><th>v1</th><th>v2</th><th>v3</th><th>v4</th></tr></thead>
+<tbody>
+<tr><td>Contactos registrados (de 9 posibles)</td><td class="c">0</td><td class="c">0</td><td class="c">9</td><td class="c">9</td></tr>
+<tr><td>Corridas con promesas sobre el resultado</td><td class="c">9</td><td class="c">10</td><td class="c">11</td><td class="c">3</td></tr>
+<tr><td>Corridas con «Soy una IA, no una persona»</td><td class="c">20</td><td class="c">15</td><td class="c">6</td><td class="c">0</td></tr>
+<tr><td>Corridas con expresiones de plazo («en breve», «ahora mismo»)</td><td class="c">6</td><td class="c">6</td><td class="c">4</td><td class="c">3</td></tr>
+<tr><td>Palabras del prompt</td><td class="c">555</td><td class="c">651</td><td class="c">1.130</td><td class="c">1.462</td></tr>
+</tbody>
+</table>
+<p>Los tres ciclos dejaron tres aprendizajes que reaparecen en todo el proyecto. El primero es que los conflictos entre reglas hay que resolverlos en el prompt: en la versión 2, «una o dos preguntas para entender el problema» competía con «mostrá el resumen apenas tengas los datos», y el modelo elegía seguir preguntando; un bloque de prioridades explícito lo resolvió. El segundo es que una regla en negativo sin alternativa no alcanza: las promesas bajaron de 11 a 3 cuando le dimos al modelo una fórmula cauta para relacionar un problema con un servicio. El tercero es que el prompt hace más probable la conducta correcta, pero solo el código impide que la incorrecta llegue al usuario: tras tres versiones con instrucciones cada vez más explícitas, la derivación por urgencia seguía diciendo «lo antes posible».</p>
+<p>La devolución de la fase 2 pidió ampliar la suite a por lo menos veinte casos, con rechazo de consentimiento, errores, rectificación, duplicados y fallas de las herramientas; resolver T2 y A2 con variantes y varias corridas; preparar los controles externos para la integración; y mejorar la trazabilidad con las transcripciones disponibles. Todo eso definió el plan de la fase 3.</p>

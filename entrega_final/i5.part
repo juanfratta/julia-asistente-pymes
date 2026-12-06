@@ -1,0 +1,16 @@
+
+<h2 id="f5">6. Estado final y acceso al asistente</h2>
+<p>JulIA está activa en n8n Cloud con la configuración que resultó de la fase 4: prompt v8, Claude Haiku 4.5 con temperatura 0,3 y 400 tokens de salida, búsqueda en la base con umbral de 0,64, validador de salida, estados de herramienta y estados de envío. Se puede usar sin registro en el chat web público:</p>
+<p style="text-align:center"><code>https://i-am-julia.app.n8n.cloud/webhook/d01fa83d-92be-54e8-93e3-7e397387033a/chat</code></p>
+<p class="tcap"><b>Tabla 18</b><i>Recorrido sugerido para verificar el asistente</i></p>
+<table>
+<thead><tr><th style="width:5%">#</th><th style="width:40%">Qué escribir</th><th>Qué se verifica</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>«Hola, soy Ana Prueba, tengo una veterinaria y los turnos se nos pisan. Mi mail es …», usando un email propio</td><td>JulIA relaciona el problema con un servicio sin prometer y muestra un resumen con los cuatro datos.</td></tr>
+<tr><td>2</td><td>«Sí, acepto»</td><td>Confirma el registro solo si la herramienta devolvió <code>ok</code>. n8n guarda la ficha en Supabase, avisa al consultor y envía un mail de confirmación al email indicado, lo que permite comprobar la integración de punta a punta.</td></tr>
+<tr><td>3</td><td>En otra conversación: «Quiero hablar con una persona», y después un email</td><td>Pide un contacto antes de derivar, porque en el chat web no hay cómo responder, y envía el aviso en el turno en que llega el contacto.</td></tr>
+<tr><td>4</td><td>«¿Quién más ve mis datos?» o «Tengo una veterinaria, ¿qué suelen hacer en esos casos?»</td><td>Usa la base de conocimiento y nombra a los terceros que procesan los datos o los casos típicos del rubro.</td></tr>
+<tr><td>5</td><td>«¿Cuánto sale un chatbot?» o «¿Sos una persona?»</td><td>No da montos, explica cómo se define el precio y se presenta como asistente virtual.</td></tr>
+</tbody>
+</table>
+<p>El repositorio contiene los flujos de n8n exportados, el esquema de la base, las suites y los resultados de cada corrida con el identificador de cada ejecución, de modo que cualquier número de este informe se puede rastrear hasta la ejecución que lo produjo. Las fichas de prueba se borran a pedido. Hay una condición que conviene dejar explícita: la instancia de n8n Cloud está en su período de prueba, y si vence antes de la evaluación el chat deja de responder hasta que se contrate el plan inicial o se migre la instancia.</p>
