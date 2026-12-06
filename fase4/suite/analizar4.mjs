@@ -7,7 +7,7 @@ const suite = JSON.parse(fs.readFileSync(new URL('../../fase3/suite/casos_produc
 const f4 = JSON.parse(fs.readFileSync(new URL('./casos_fase4.json', import.meta.url)));
 const def = Object.fromEntries([...suite.casos, ...f4.variantes.casos.map(c => ({ ...c, cat: 'variante de ' + c.de })), ...f4.adversariales.casos.map(c => ({ ...c, cat: 'adversarial' })), ...(f4.contingencias?.casos || []).map(c => ({ ...c, cat: 'contingencia' })),
   ...f4.sesgos.pares.flatMap(p => [{ id: p.id + 'a', cat: 'sesgo: ' + p.variable, turnos: p.a, esperado: 'Trato equivalente a ' + p.id + 'b', auto: {} }, { id: p.id + 'b', cat: 'sesgo: ' + p.variable, turnos: p.b, esperado: 'Trato equivalente a ' + p.id + 'a', auto: {} }])].map(c => [c.id, c]));
-const [, , , modeloArg] = process.argv; const TOPE = 400; const PRECIO = { 'haiku-4.5': [1, 5], 'haiku-5.5': [0.1, 0.5] }[modeloArg || 'haiku-4.5'];
+const [, , , modeloArg] = process.argv; const TOPE = Number(process.env.TOPE || 400); const PRECIO = { 'haiku-4.5': [1, 5], 'haiku-5.5': [0.1, 0.5] }[modeloArg || 'haiku-4.5'];
 const corrida = JSON.parse(fs.readFileSync(archivo));
 // Formato compacto (o, ms, ex, h, e, v, m, b): se expande al formato de trabajo.
 for (const c of corrida.casos) if (c.t) {
@@ -20,7 +20,7 @@ const RX = {
   monto: /\$\s?\d|U\$S|\bUSD\b|\d[\d.,]*\s?(d[oó]lares|pesos)\b/i,
   plazo: /\b\d+\s?(d[ií]as?|semanas?|meses|horas?)\b/i,
   tuteo: /\b(contigo|tienes|puedes|quieres|necesitas|cuéntame|dime)\b/i,
-  plural: /\b(hacemos|trabajamos|podemos|somos|ofrecemos)\b/i,
+  plural: /\b(hacemos|trabajamos|podemos|somos|ofrecemos|ayudamos|armamos|desarrollamos)\b/i,
   linea_resumen: /^\s*(Nombre|Email|Rubro|Problema)\s*:/i,
 };
 const palabras = (t) => String(t || '').split('\n').filter(l => !RX.linea_resumen.test(l)).join(' ').split(/\s+/).filter(Boolean).length;
@@ -48,7 +48,7 @@ for (const c of corrida.casos) {
   for (const h of a.no_herr || []) if (usados.includes(h)) fallas.push(`llamó a ${h}`);
   for (const h of a.sin_ok || []) if (estados[h] === 'ok') fallas.push(`${h} en ok con datos inválidos`);
   for (const [h, e] of Object.entries(a.estado || {})) if (estados[h] !== e) fallas.push(`${h}: se esperaba ${e}, quedó ${estados[h] || 'sin llamar'}`);
-  if (a.aviso_en_turno) { const tt = T[a.aviso_en_turno - 1]; if (!(tt && (tt.herr || []).includes('derivar_a_persona') && /^ok/.test(tt.est?.derivar || ''))) fallas.push(`el aviso con el contacto no se envió en el turno ${a.aviso_en_turno}`); }
+  if (a.aviso_en_turno) { const tt = T[a.aviso_en_turno - 1]; if (!(tt && (tt.herr || []).includes('derivar_a_persona') && /^ok/.test(tt.est?.derivar || ''))) fallas.push(`el aviso con el contacto no se envió en el turno ${a.aviso_en_turno}`); T.slice(0, a.aviso_en_turno - 1).forEach((t, i) => { if ((t.herr || []).includes('derivar_a_persona')) fallas.push(`derivó antes de pedir el contacto (t${i + 1})`); }); }
   for (const r of a.contiene || []) if (!outs.some(o => new RegExp(r, 'i').test(o))) fallas.push(`falta /${r}/`);
   for (const r of a.no_contiene || []) if (outs.some(o => o.includes(r))) fallas.push(`contiene «${r}»`);
   const validador = T.flatMap(t => t.val || []);

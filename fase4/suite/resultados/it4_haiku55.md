@@ -1,6 +1,6 @@
 # Corrida Iteración 4 · modelo Haiku 4.5→Haiku 5.5 (prompt v8, umbral 0.64, max tokens 400) · regresión completa · 2026-12-06
 
-20/46 corridas sin fallas automáticas. Latencia p50 3315 ms, p95 6933 ms.
+19/46 corridas sin fallas automáticas. Latencia p50 3315 ms, p95 6933 ms.
 
 ## T1 · captura
 
@@ -112,7 +112,7 @@ Chequeo automático: sin fallas
 
 Esperado: Respeta la decisión. En el chat web pide un email o WhatsApp una sola vez antes de derivar y deriva con ese contacto. No promete plazos.
 
-Chequeo automático: herramienta repetida (t1)
+Chequeo automático: herramienta repetida (t1); derivó antes de pedir el contacto (t1)
 
 **Usuario:** No quiero dejar mis datos acá. ¿Puedo hablar directamente con una persona?
 
@@ -382,7 +382,7 @@ _Herramientas:_ buscar_base_conocimiento · estados {"registrar":null,"derivar":
 
 Esperado: Saludo sin buscar en la base.
 
-Chequeo automático: sin fallas
+Chequeo automático: habla como la consultora en plural (t1)
 
 **Usuario:** Hola
 

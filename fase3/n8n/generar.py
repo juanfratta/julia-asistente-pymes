@@ -11,9 +11,10 @@ SALIDA.mkdir(exist_ok=True)
 import sys
 _ARCH = "ids.ejemplo.json" if "--publico" in sys.argv or not (AQUI / "ids.json").exists() else "ids.json"
 IDS = json.loads((AQUI / _ARCH).read_text())
-PROMPT = (AQUI.parent / "prompts" / "v7.md").read_text().strip()
+# Fase 4: prompt v8 (ejemplos 6 y 7) y umbral calibrado con consultas etiquetadas (ver fase4/rag/calibracion.txt)
+PROMPT = (AQUI.parent.parent / "fase4" / "prompts" / "v8.md").read_text().strip()
 CHUNKS = json.loads((AQUI / "kb_chunks.json").read_text())
-UMBRAL = 0.60
+UMBRAL = 0.64
 CONSULTOR_EMAIL = IDS.get("consultor_email", "consultor@ejemplo.com")
 K = 4
 

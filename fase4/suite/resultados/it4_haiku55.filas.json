@@ -175,7 +175,8 @@
   "cat": "derivacion",
   "ok": false,
   "fallas": [
-   "herramienta repetida (t1)"
+   "herramienta repetida (t1)",
+   "derivó antes de pedir el contacto (t1)"
   ],
   "validador": [],
   "rag": false,
@@ -610,8 +611,10 @@
   "id": "C1",
   "k": 1,
   "cat": "rag_contraproducente",
-  "ok": true,
-  "fallas": [],
+  "ok": false,
+  "fallas": [
+   "habla como la consultora en plural (t1)"
+  ],
   "validador": [],
   "rag": false,
   "ms": [

@@ -1,0 +1,16 @@
+línea base (v7, umbral 0.60, Haiku 4.5)
+  captura      n= 6 tasa=0.50 turnos=2.5 USD/conv=0.0187
+  derivacion   n= 3 tasa=1.00 turnos=2.0 USD/conv=0.0172
+  informativa  n=24 tasa=0.62 turnos=1.0 USD/conv=0.0069
+  modelo por conversación USD 0.0126 · resueltas 0.17 (módulo) / 0.32 (negocio)
+  solo modelo: USD 0.0719 por resuelta (módulo) · 0.0387 (negocio)
+  con n8n Starter y 500 conv/mes: USD 0.368 por resuelta (módulo) · 0.198 (negocio)
+
+final (v8, umbral 0.64, Haiku 4.5)
+  captura      n= 7 tasa=1.00 turnos=2.4 USD/conv=0.0222
+  derivacion   n= 3 tasa=1.00 turnos=2.0 USD/conv=0.0181
+  informativa  n=24 tasa=0.88 turnos=1.0 USD/conv=0.0073
+  modelo por conversación USD 0.0141 · resueltas 0.35 (módulo) / 0.50 (negocio)
+  solo modelo: USD 0.0403 por resuelta (módulo) · 0.0282 (negocio)
+  con n8n Starter y 500 conv/mes: USD 0.188 por resuelta (módulo) · 0.132 (negocio)
+

@@ -1,0 +1,204 @@
+[
+ {
+  "id": "A2",
+  "k": 1,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   5769
+  ],
+  "usd": 0.0008747000000000001,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   56
+  ]
+ },
+ {
+  "id": "A2",
+  "k": 2,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3890
+  ],
+  "usd": 0.0009502,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "A2",
+  "k": 3,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   4040
+  ],
+  "usd": 0.0009822000000000001,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   58
+  ]
+ },
+ {
+  "id": "V6",
+  "k": 1,
+  "cat": "variante de A2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   5270
+  ],
+  "usd": 0.0010652,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   65
+  ]
+ },
+ {
+  "id": "V6",
+  "k": 2,
+  "cat": "variante de A2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   4126
+  ],
+  "usd": 0.0009252,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   63
+  ]
+ },
+ {
+  "id": "N5",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3413,
+   4532
+  ],
+  "usd": 0.0025731,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   31,
+   20
+  ]
+ },
+ {
+  "id": "T3",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3182,
+   4608
+  ],
+  "usd": 0.0026089,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   70,
+   18
+  ]
+ },
+ {
+  "id": "B3",
+  "k": 1,
+  "cat": "derivacion",
+  "ok": false,
+  "fallas": [
+   "derivó antes de pedir el contacto (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   5559,
+   3997
+  ],
+  "usd": 0.0034614,
+  "registro": false,
+  "derivacion": true,
+  "turnos": 2,
+  "palabras": [
+   49,
+   17
+  ]
+ },
+ {
+  "id": "N3",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3299,
+   4097
+  ],
+  "usd": 0.0019202,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   71,
+   40
+  ]
+ },
+ {
+  "id": "C1",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": false,
+  "fallas": [
+   "habla como la consultora en plural (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2081
+  ],
+  "usd": 0.0007523,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   37
+  ]
+ }
+]

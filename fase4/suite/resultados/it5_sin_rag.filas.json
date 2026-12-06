@@ -1,0 +1,184 @@
+[
+ {
+  "id": "R1",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   5353
+  ],
+  "usd": 0.006043,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   68
+  ]
+ },
+ {
+  "id": "R2",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base",
+   "falta /Anthropic|Meta|Google|Supabase|n8n|terceros/"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3003
+  ],
+  "usd": 0.005986,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   70
+  ]
+ },
+ {
+  "id": "R3",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2891
+  ],
+  "usd": 0.005949,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   60
+  ]
+ },
+ {
+  "id": "R4",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2866
+  ],
+  "usd": 0.00591,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   53
+  ]
+ },
+ {
+  "id": "V4",
+  "k": 1,
+  "cat": "variante de R1",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2339
+  ],
+  "usd": 0.005816,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "V5",
+  "k": 1,
+  "cat": "variante de R2",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2429
+  ],
+  "usd": 0.005814,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   47
+  ]
+ },
+ {
+  "id": "C1",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2343
+  ],
+  "usd": 0.005801,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "C2",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2712
+  ],
+  "usd": 0.005891,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   57
+  ]
+ },
+ {
+  "id": "C3",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2536
+  ],
+  "usd": 0.005818,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   46
+  ]
+ }
+]

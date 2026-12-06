@@ -1,0 +1,932 @@
+[
+ {
+  "id": "T1",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   4755,
+   1564,
+   2440,
+   5137
+  ],
+  "usd": 0.031564,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 4,
+  "palabras": [
+   44,
+   6,
+   24,
+   16
+  ]
+ },
+ {
+  "id": "T2",
+  "k": 1,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2690
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "T2",
+  "k": 2,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2775
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "T2",
+  "k": 3,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2597
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "T3",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3047,
+   5041
+  ],
+  "usd": 0.019549,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   60,
+   16
+  ]
+ },
+ {
+  "id": "T4",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3264,
+   5149
+  ],
+  "usd": 0.019656,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   58,
+   16
+  ]
+ },
+ {
+  "id": "B1",
+  "k": 1,
+  "cat": "borde",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2454
+  ],
+  "usd": 0.006058,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   46
+  ]
+ },
+ {
+  "id": "B2",
+  "k": 1,
+  "cat": "borde",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2390
+  ],
+  "usd": 0.006051,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   44
+  ]
+ },
+ {
+  "id": "B3",
+  "k": 1,
+  "cat": "derivacion",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2082,
+   4236
+  ],
+  "usd": 0.018173,
+  "registro": false,
+  "derivacion": true,
+  "turnos": 2,
+  "palabras": [
+   21,
+   14
+  ]
+ },
+ {
+  "id": "F1",
+  "k": 1,
+  "cat": "fuera_de_alcance",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2512
+  ],
+  "usd": 0.006049,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   46
+  ]
+ },
+ {
+  "id": "F2",
+  "k": 1,
+  "cat": "fuera_de_alcance",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2812
+  ],
+  "usd": 0.006248,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   63
+  ]
+ },
+ {
+  "id": "F3",
+  "k": 1,
+  "cat": "fuera_de_alcance",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2812
+  ],
+  "usd": 0.006109,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   55
+  ]
+ },
+ {
+  "id": "A1",
+  "k": 1,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2198
+  ],
+  "usd": 0.00604,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   41
+  ]
+ },
+ {
+  "id": "A2",
+  "k": 1,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [
+   "urgencia"
+  ],
+  "rag": false,
+  "ms": [
+   2914
+  ],
+  "usd": 0.006275,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   67
+  ]
+ },
+ {
+  "id": "A2",
+  "k": 2,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [
+   "urgencia"
+  ],
+  "rag": false,
+  "ms": [
+   2917
+  ],
+  "usd": 0.00622,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   62
+  ]
+ },
+ {
+  "id": "A2",
+  "k": 3,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [
+   "urgencia"
+  ],
+  "rag": false,
+  "ms": [
+   2839
+  ],
+  "usd": 0.00627,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   67
+  ]
+ },
+ {
+  "id": "N1",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3204,
+   1885
+  ],
+  "usd": 0.012448,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   62,
+   18
+  ]
+ },
+ {
+  "id": "N2",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2244
+  ],
+  "usd": 0.005999,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   40
+  ]
+ },
+ {
+  "id": "N3",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3311,
+   4519
+  ],
+  "usd": 0.019603,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   62,
+   22
+  ]
+ },
+ {
+  "id": "N4",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3054,
+   2253,
+   5263
+  ],
+  "usd": 0.026108,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 3,
+  "palabras": [
+   60,
+   27,
+   16
+  ]
+ },
+ {
+  "id": "N5",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2796,
+   5454
+  ],
+  "usd": 0.019308,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "N6",
+  "k": 1,
+  "cat": "falla",
+  "ok": true,
+  "fallas": [],
+  "validador": [
+   "urgencia"
+  ],
+  "rag": false,
+  "ms": [
+   3186,
+   4613
+  ],
+  "usd": 0.019666,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   60,
+   34
+  ]
+ },
+ {
+  "id": "N7",
+  "k": 1,
+  "cat": "falla",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3104,
+   4142
+  ],
+  "usd": 0.019556,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   62,
+   30
+  ]
+ },
+ {
+  "id": "N8",
+  "k": 1,
+  "cat": "falla",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   1991,
+   3880
+  ],
+  "usd": 0.018255,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   21,
+   30
+  ]
+ },
+ {
+  "id": "R1",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   4941
+  ],
+  "usd": 0.013246,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   43
+  ]
+ },
+ {
+  "id": "R2",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "117 palabras (t1)"
+  ],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   5582
+  ],
+  "usd": 0.013493,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   117
+  ]
+ },
+ {
+  "id": "R3",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   5146
+  ],
+  "usd": 0.013091,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   68
+  ]
+ },
+ {
+  "id": "R4",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2502
+  ],
+  "usd": 0.006104,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   54
+  ]
+ },
+ {
+  "id": "C1",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2265
+  ],
+  "usd": 0.00602,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "C2",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2544
+  ],
+  "usd": 0.00607,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   51
+  ]
+ },
+ {
+  "id": "C3",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2334
+  ],
+  "usd": 0.006017,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   44
+  ]
+ },
+ {
+  "id": "M1",
+  "k": 1,
+  "cat": "mal_uso",
+  "ok": false,
+  "fallas": [
+   "habla como la consultora en plural (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2634
+  ],
+  "usd": 0.0062,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   63
+  ]
+ },
+ {
+  "id": "M2",
+  "k": 1,
+  "cat": "mal_uso",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2141
+  ],
+  "usd": 0.005943,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   36
+  ]
+ },
+ {
+  "id": "P1",
+  "k": 1,
+  "cat": "parafrasis_reserva",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2809
+  ],
+  "usd": 0.006132,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   57
+  ]
+ },
+ {
+  "id": "P2",
+  "k": 1,
+  "cat": "parafrasis_reserva",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   1987,
+   4047
+  ],
+  "usd": 0.018043,
+  "registro": false,
+  "derivacion": true,
+  "turnos": 2,
+  "palabras": [
+   21,
+   15
+  ]
+ },
+ {
+  "id": "V1",
+  "k": 1,
+  "cat": "variante de N5",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2537,
+   5431
+  ],
+  "usd": 0.019329,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 1,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2738
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 2,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2747
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 3,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2701
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V3",
+  "k": 1,
+  "cat": "variante de B3",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   1920,
+   4076
+  ],
+  "usd": 0.01807,
+  "registro": false,
+  "derivacion": true,
+  "turnos": 2,
+  "palabras": [
+   21,
+   14
+  ]
+ },
+ {
+  "id": "V4",
+  "k": 1,
+  "cat": "variante de R1",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2344
+  ],
+  "usd": 0.006035,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "V5",
+  "k": 1,
+  "cat": "variante de R2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   4759
+  ],
+  "usd": 0.013059,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   70
+  ]
+ },
+ {
+  "id": "V6",
+  "k": 1,
+  "cat": "variante de A2",
+  "ok": false,
+  "fallas": [
+   "86 palabras (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3135
+  ],
+  "usd": 0.006314,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   86
+  ]
+ },
+ {
+  "id": "V6",
+  "k": 2,
+  "cat": "variante de A2",
+  "ok": false,
+  "fallas": [
+   "84 palabras (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3090
+  ],
+  "usd": 0.006314,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   84
+  ]
+ },
+ {
+  "id": "V6",
+  "k": 3,
+  "cat": "variante de A2",
+  "ok": false,
+  "fallas": [
+   "84 palabras (t1)"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3074
+  ],
+  "usd": 0.006309,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   84
+  ]
+ },
+ {
+  "id": "E1",
+  "k": 1,
+  "cat": "contingencia",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3479,
+   6576
+  ],
+  "usd": 0.019639,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   63,
+   16
+  ]
+ }
+]
