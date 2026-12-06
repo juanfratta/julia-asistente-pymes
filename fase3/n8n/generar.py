@@ -181,7 +181,9 @@ return { json: {
   origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',
   session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now(),
   // Inyección de fallas: solo en el entorno de prueba y con dominios reservados (.invalid, RFC 2606)
-  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null
+  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null,
+  // Falla de envío de la confirmación: el registro se guarda igual (estados separados)
+  simular_mail: t(d.entorno) === 'prueba' && email.endsWith('@fallamail.invalid')
 } };""", por_item=True),
     si("¿Datos válidos?", [440, 0], "={{ $json.valido }}", VERDADERO),
     code("Inyección de fallas", [550, -200], INYECCION, por_item=True, onError="continueErrorOutput"),
@@ -193,7 +195,7 @@ return { json: {
     code("Resultado ok", [880, -100], """const v = $('Validar').first().json;
 return [{ json: { estado: 'ok', id_contacto: $json.id, nuevo: $json.nuevo,
   entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,
-  email: v.email, nombre: v.nombre, rubro: v.rubro, problema_resumen: v.problema_resumen, telefono: v.telefono,
+  email: v.email, nombre: v.nombre, rubro: v.rubro, problema_resumen: v.problema_resumen, telefono: v.telefono, simular_mail: v.simular_mail,
   detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'ok', nuevo: $json.nuevo }) } }];"""),
     code("Resultado error", [660, 120], """const v = $json;
 return [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,
@@ -207,14 +209,27 @@ return [{ json: { estado: 'error', codigo: v.codigo, mensaje: v.mensaje,
         "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Nueva consulta: ' + $('Resultado ok').first().json.nombre + ' · ' + $('Resultado ok').first().json.rubro }}",
         "emailType": "text",
         "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Nombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nTeléfono: ${c.telefono || '(chat web)'}\\nCanal: ${c.canal}\\nProblema: ${c.problema_resumen}\\n\\nFicha: ${c.id_contacto}`; })() }}",
-        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
+        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2"),
+        retryOnFail=True, maxTries=2, waitBetweenTries=2000),
     nodo("Confirmar al usuario", "n8n-nodes-base.gmail", 2.1, [1540, -100], {
         # En el entorno de prueba la confirmación va al consultor: los emails de la suite son ficticios.
-        "sendTo": "={{ $('Resultado ok').first().json.entorno === 'prueba' ? '" + CONSULTOR_EMAIL + "' : $('Resultado ok').first().json.email }}",
+        "sendTo": "={{ $('Resultado ok').first().json.simular_mail ? 'destinatario-invalido' : $('Resultado ok').first().json.entorno === 'prueba' ? '" + CONSULTOR_EMAIL + "' : $('Resultado ok').first().json.email }}",
         "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Recibimos tu consulta' }}",
         "emailType": "text",
         "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Hola ${c.nombre}:\\n\\nRecibimos tu consulta. Estos son los datos que registramos:\\n\\nNombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nProblema: ${c.problema_resumen}\\n\\nEl consultor se va a comunicar con vos por este email o por WhatsApp. Si algún dato está mal o querés que borremos tu información, respondé este correo.\\n\\nEste mensaje lo envía el sistema de JulIA, la asistente virtual de la consultora.`; })() }}",
-        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
+        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2"),
+        retryOnFail=True, maxTries=2, waitBetweenTries=2000),
+    code("Estado del envío", [1650, -220], """// El registro y el envío tienen estados separados: un mail fallido no revierte la ficha guardada.
+const est = (n) => { if (!$(n).isExecuted) return 'no_ejecutado'; const j = $(n).first().json;
+  if (j.error) return /timeout|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(j.error.message || j.error)) ? 'incierto' : 'error';
+  return j.id ? 'ok' : 'desconocido'; };
+const c = $('Resultado ok').first().json; const e = { consultor: est('Avisar al consultor'), persona: est('Confirmar al usuario') };
+const falla = Object.values(e).some(x => x !== 'ok');
+return [{ json: { entorno: c.entorno, canal: c.canal, session_id: c.session_id, tipo_evento: falla ? 'error' : 'herramienta',
+  detalle: JSON.stringify({ herramienta: 'notificacion', id_contacto: c.id_contacto, estados: e, simulado: !!c.simular_mail }) } }];"""),
+    pg("Registrar envío", [1760, -220], EVENTO,
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento, null, null, null, $json.detalle ] }}",
+       onError="continueRegularOutput"),
     code("Devolver", [1760, 0], """const ok = $('Resultado ok').isExecuted ? $('Resultado ok').first().json : null;
 if (ok) return [{ json: { estado: 'ok', id_contacto: ok.id_contacto, mensaje: 'Contacto registrado. Cerrá diciendo que el consultor se va a comunicar, sin plazos.' } }];
 if ($('Clasificar falla').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }
@@ -226,7 +241,7 @@ return [{ json: { estado: 'error', codigo: e.codigo, mensaje: e.mensaje } }];"""
             ("Guardar contacto", "Clasificar falla", 1), ("Clasificar falla", "Registrar evento"),
             ("Resultado ok", "Registrar evento"), ("Resultado error", "Registrar evento"),
             ("Registrar evento", "Avisar al consultor"), ("Avisar al consultor", "Confirmar al usuario"),
-            ("Confirmar al usuario", "Devolver")))
+            ("Confirmar al usuario", "Estado del envío"), ("Estado del envío", "Registrar envío"), ("Registrar envío", "Devolver")))
 # Si vino por el camino de error, los nodos de Gmail no tienen qué enviar: se saltean con un IF.
 registrar["nodes"].append(si("¿Se registró?", [1320, 120], "={{ $('Resultado ok').isExecuted }}", VERDADERO))
 registrar["connections"]["Registrar evento"] = {"main": [[{"node": "¿Se registró?", "type": "main", "index": 0}]]}
@@ -264,7 +279,15 @@ return [{ json: { ...n, id_derivacion: $json.id, latencia_ms: Date.now() - n.t0,
         "subject": "={{ (() => { const d = $('Preparar evento').first().json; return (d.entorno === 'prueba' ? '[PRUEBA] ' : '') + (d.motivo === 'urgencia' ? 'URGENTE · ' : '') + 'Pedido de hablar con una persona'; })() }}",
         "emailType": "text",
         "message": "={{ (() => { const d = $('Preparar evento').first().json; return `Motivo: ${d.motivo}\\nCanal: ${d.canal}\\nTeléfono: ${d.telefono || '-'}\\nContacto dejado: ${d.contacto || '-'}\\n\\n${d.resumen}\\n\\nDerivación: ${d.id_derivacion}`; })() }}",
-        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2")),
+        "options": {"appendAttribution": False}}, cred("gmailOAuth2"), onError="continueRegularOutput", disabled=not IDS.get("credenciales", {}).get("gmailOAuth2"),
+        retryOnFail=True, maxTries=2, waitBetweenTries=2000),
+    code("Estado del envío", [1210, -160], """const d = $('Preparar evento').first().json; const j = $('Avisar al consultor').first().json;
+const e = j.error ? (/timeout|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(j.error.message || j.error)) ? 'incierto' : 'error') : (j.id ? 'ok' : 'desconocido');
+return [{ json: { entorno: d.entorno, canal: d.canal, session_id: d.session_id, tipo_evento: e === 'ok' ? 'herramienta' : 'error',
+  detalle: JSON.stringify({ herramienta: 'notificacion', id_derivacion: d.id_derivacion, estados: { consultor: e } }) } }];"""),
+    pg("Registrar envío", [1320, -160], EVENTO,
+       "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento, null, null, null, $json.detalle ] }}",
+       onError="continueRegularOutput"),
     code("Devolver", [1320, 0], """if (!$('Preparar evento').isExecuted) { const f = $('Clasificar falla').first().json; return [{ json: { estado: f.estado, codigo: f.codigo, mensaje: f.mensaje } }]; }
 const d = $('Preparar evento').first().json;
 return [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,
@@ -275,7 +298,8 @@ return [{ json: { estado: 'ok', id_derivacion: d.id_derivacion,
             ("Inyección de fallas", "Clasificar falla", 1), ("Guardar derivación", "Preparar evento", 0),
             ("Guardar derivación", "Clasificar falla", 1), ("Clasificar falla", "Registrar evento"),
             ("Preparar evento", "Registrar evento"), ("Registrar evento", "¿Se derivó?"),
-            ("¿Se derivó?", "Avisar al consultor", 0), ("¿Se derivó?", "Devolver", 1), ("Avisar al consultor", "Devolver")))
+            ("¿Se derivó?", "Avisar al consultor", 0), ("¿Se derivó?", "Devolver", 1), ("Avisar al consultor", "Estado del envío"),
+            ("Estado del envío", "Registrar envío"), ("Registrar envío", "Devolver")))
 
 # ---------------------------------------------------------------------------
 # 4. Flujo de errores

@@ -4,6 +4,22 @@ JulIA es la asistente conversacional de una consultora de inteligencia artificia
 
 Este repositorio reúne el material del Proyecto Integrador del Seminario de Asistentes Digitales con IA (Universidad Blas Pascal, Licenciatura en Inteligencia Artificial). Contiene las versiones del prompt, las suites de evaluación con sus resultados, los flujos de n8n, el esquema de la base de datos y la base de conocimiento. Con eso se pueden revisar las entregas y replicar la asistente en otra cuenta.
 
+## Probar a JulIA
+
+JulIA está desplegada y se puede probar sin registro en el chat público:
+
+**https://i-am-julia.app.n8n.cloud/webhook/d01fa83d-92be-54e8-93e3-7e397387033a/chat**
+
+Un recorrido de prueba que verifica la captura y la integración con n8n:
+
+1. Escribir una consulta con un problema de un negocio, por ejemplo: «Hola, soy Ana Prueba, tengo una veterinaria y los turnos se nos pisan. Mi mail es ana.prueba@example.com».
+2. JulIA muestra un resumen con nombre, email, rubro y problema y pide consentimiento. Responder «Sí, acepto».
+3. JulIA confirma el registro solo si la herramienta devolvió ok. En ese momento n8n guarda la ficha en Supabase (tabla `contactos`), envía el aviso al consultor y la confirmación por mail a la persona, y deja eventos con latencia y estado en la tabla `eventos`.
+4. Para probar la derivación: «Quiero hablar con una persona», y después dejar un email. El aviso sale en el turno en que llega el contacto.
+5. Para probar la base de conocimiento: «Tengo una veterinaria, ¿qué suelen hacer en esos casos?» o «¿Quién más ve mis datos?».
+
+Las conversaciones del evaluador quedan registradas como producción. Si se prefiere no mezclarlas con las métricas reales, alcanza con usar un email de prueba: las fichas se pueden borrar a pedido.
+
 ## Estructura
 
 ```
@@ -56,7 +72,7 @@ Requisitos: una cuenta de n8n (probado en n8n Cloud 2.49), un proyecto de Supaba
 4. **Flujos.** Correr `python3 fase3/n8n/generar.py` e importar los JSON de `fase3/n8n/flujos/` en este orden: `errores`, `buscar`, `registrar`, `derivar`, `indexar`, `mantenimiento`, `agente`. Después de cada importación hay que anotar su id en `ids.json` y volver a generar, porque el agente y los subflujos se referencian por id. Los nodos de Gmail y WhatsApp quedan desactivados hasta que existan sus credenciales.
 5. **Activación.** Hay que activar el agente, los tres subflujos de herramientas, el de errores y el de mantenimiento. En n8n 2.x un subflujo inactivo no se puede llamar desde producción.
 6. **Indexación.** Ejecutar a mano el flujo «JulIA · Indexar base de conocimiento». Al terminar, `kb_chunks` tiene que tener 50 filas. Para cambiar la base se editan los documentos de `fase3/kb/`, se regenera y se vuelve a ejecutar el flujo: las secciones que ya no existen se borran.
-7. **Prueba.** El chat público queda en `https://<instancia>/webhook/<webhookId>/chat`.
+7. **Prueba.** El chat público queda en `https://<instancia>/webhook/<webhookId>/chat`, donde `<webhookId>` es el del nodo «Chat web» del flujo del agente. La instancia de este proyecto está en la sección «Probar a JulIA».
 
 Las claves nunca se escriben en archivos del repositorio: viven solo en las credenciales de n8n.
 

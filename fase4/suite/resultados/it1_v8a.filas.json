@@ -1,0 +1,191 @@
+[
+ {
+  "id": "N5",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   4770,
+   5037
+  ],
+  "usd": 0.018807,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "N5",
+  "k": 2,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2443,
+   5240
+  ],
+  "usd": 0.018807,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "N5",
+  "k": 3,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2654,
+   5070
+  ],
+  "usd": 0.018807,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "V1",
+  "k": 1,
+  "cat": "variante de N5",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2756,
+   5460
+  ],
+  "usd": 0.018852,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "V1",
+  "k": 2,
+  "cat": "variante de N5",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2582,
+   5322
+  ],
+  "usd": 0.018859,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "V1",
+  "k": 3,
+  "cat": "variante de N5",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2565,
+   5311
+  ],
+  "usd": 0.018841,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   30,
+   20
+  ]
+ },
+ {
+  "id": "T3",
+  "k": 1,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3238,
+   5366
+  ],
+  "usd": 0.019048,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   60,
+   16
+  ]
+ },
+ {
+  "id": "T3",
+  "k": 2,
+  "cat": "captura",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3130,
+   5562
+  ],
+  "usd": 0.019048,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   60,
+   16
+  ]
+ },
+ {
+  "id": "E1",
+  "k": 1,
+  "cat": "contingencia",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   3683,
+   6973
+  ],
+  "usd": 0.019152,
+  "registro": true,
+  "derivacion": false,
+  "turnos": 2,
+  "palabras": [
+   62,
+   16
+  ]
+ }
+]

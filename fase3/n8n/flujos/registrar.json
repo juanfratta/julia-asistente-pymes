@@ -64,7 +64,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const d = $json;\nconst t = (x) => String(x ?? '').trim();\nconst email = t(d.email).toLowerCase();\nconst faltan = ['nombre', 'email', 'rubro', 'problema_resumen', 'problema_textual'].filter(k => !t(d[k]));\nlet codigo = null;\nif (faltan.length) codigo = 'faltan_datos';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) codigo = 'email_invalido';\nelse if (d.consentimiento !== true && String(d.consentimiento).toLowerCase() !== 'true') codigo = 'sin_consentimiento';\nconst mensajes = {\n  faltan_datos: `Faltan datos: ${faltan.join(', ')}. Pedile al usuario solo lo que falta.`,\n  email_invalido: 'El email no tiene un formato válido. Pedile al usuario que lo revise.',\n  sin_consentimiento: 'El usuario no aceptó el uso de sus datos. No registres; preguntale si quiere aceptar o prefiere hablar con una persona.',\n};\nreturn { json: {\n  valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,\n  nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),\n  origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',\n  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now(),\n  // Inyección de fallas: solo en el entorno de prueba y con dominios reservados (.invalid, RFC 2606)\n  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null\n} };",
+    "jsCode": "const d = $json;\nconst t = (x) => String(x ?? '').trim();\nconst email = t(d.email).toLowerCase();\nconst faltan = ['nombre', 'email', 'rubro', 'problema_resumen', 'problema_textual'].filter(k => !t(d[k]));\nlet codigo = null;\nif (faltan.length) codigo = 'faltan_datos';\nelse if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(email)) codigo = 'email_invalido';\nelse if (d.consentimiento !== true && String(d.consentimiento).toLowerCase() !== 'true') codigo = 'sin_consentimiento';\nconst mensajes = {\n  faltan_datos: `Faltan datos: ${faltan.join(', ')}. Pedile al usuario solo lo que falta.`,\n  email_invalido: 'El email no tiene un formato válido. Pedile al usuario que lo revise.',\n  sin_consentimiento: 'El usuario no aceptó el uso de sus datos. No registres; preguntale si quiere aceptar o prefiere hablar con una persona.',\n};\nreturn { json: {\n  valido: !codigo, codigo, mensaje: codigo ? mensajes[codigo] : null,\n  nombre: t(d.nombre), email, rubro: t(d.rubro), problema_resumen: t(d.problema_resumen), problema_textual: t(d.problema_textual),\n  origen_audio: d.origen_audio === true || String(d.origen_audio).toLowerCase() === 'true',\n  session_id: t(d.session_id), canal: t(d.canal) || 'web', telefono: t(d.telefono) || null, entorno: t(d.entorno) || 'prod', t0: Date.now(),\n  // Inyección de fallas: solo en el entorno de prueba y con dominios reservados (.invalid, RFC 2606)\n  simular: t(d.entorno) === 'prueba' ? (email.endsWith('@falla.invalid') ? 'falla' : email.endsWith('@incierto.invalid') ? 'incierto' : null) : null,\n  // Falla de envío de la confirmación: el registro se guarda igual (estados separados)\n  simular_mail: t(d.entorno) === 'prueba' && email.endsWith('@fallamail.invalid')\n} };",
     "mode": "runOnceForEachItem"
    },
    "id": "f4ca1a43-4b85-5e0a-a4a8-e1dbeba42637",
@@ -168,7 +168,7 @@
   },
   {
    "parameters": {
-    "jsCode": "const v = $('Validar').first().json;\nreturn [{ json: { estado: 'ok', id_contacto: $json.id, nuevo: $json.nuevo,\n  entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,\n  email: v.email, nombre: v.nombre, rubro: v.rubro, problema_resumen: v.problema_resumen, telefono: v.telefono,\n  detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'ok', nuevo: $json.nuevo }) } }];"
+    "jsCode": "const v = $('Validar').first().json;\nreturn [{ json: { estado: 'ok', id_contacto: $json.id, nuevo: $json.nuevo,\n  entorno: v.entorno, canal: v.canal, session_id: v.session_id, latencia_ms: Date.now() - v.t0,\n  email: v.email, nombre: v.nombre, rubro: v.rubro, problema_resumen: v.problema_resumen, telefono: v.telefono, simular_mail: v.simular_mail,\n  detalle: JSON.stringify({ herramienta: 'registrar_contacto', estado: 'ok', nuevo: $json.nuevo }) } }];"
    },
    "id": "403cc6be-a934-55d8-b7fe-7ee07526b02d",
    "name": "Resultado ok",
@@ -241,11 +241,14 @@
     }
    },
    "onError": "continueRegularOutput",
-   "disabled": false
+   "disabled": false,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 2000
   },
   {
    "parameters": {
-    "sendTo": "={{ $('Resultado ok').first().json.entorno === 'prueba' ? 'consultor@ejemplo.com' : $('Resultado ok').first().json.email }}",
+    "sendTo": "={{ $('Resultado ok').first().json.simular_mail ? 'destinatario-invalido' : $('Resultado ok').first().json.entorno === 'prueba' ? 'consultor@ejemplo.com' : $('Resultado ok').first().json.email }}",
     "subject": "={{ ($('Resultado ok').first().json.entorno === 'prueba' ? '[PRUEBA] ' : '') + 'Recibimos tu consulta' }}",
     "emailType": "text",
     "message": "={{ (() => { const c = $('Resultado ok').first().json; return `Hola ${c.nombre}:\\n\\nRecibimos tu consulta. Estos son los datos que registramos:\\n\\nNombre: ${c.nombre}\\nEmail: ${c.email}\\nRubro: ${c.rubro}\\nProblema: ${c.problema_resumen}\\n\\nEl consultor se va a comunicar con vos por este email o por WhatsApp. Si algún dato está mal o querés que borremos tu información, respondé este correo.\\n\\nEste mensaje lo envía el sistema de JulIA, la asistente virtual de la consultora.`; })() }}",
@@ -268,7 +271,47 @@
     }
    },
    "onError": "continueRegularOutput",
-   "disabled": false
+   "disabled": false,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 2000
+  },
+  {
+   "parameters": {
+    "jsCode": "// El registro y el envío tienen estados separados: un mail fallido no revierte la ficha guardada.\nconst est = (n) => { if (!$(n).isExecuted) return 'no_ejecutado'; const j = $(n).first().json;\n  if (j.error) return /timeout|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(j.error.message || j.error)) ? 'incierto' : 'error';\n  return j.id ? 'ok' : 'desconocido'; };\nconst c = $('Resultado ok').first().json; const e = { consultor: est('Avisar al consultor'), persona: est('Confirmar al usuario') };\nconst falla = Object.values(e).some(x => x !== 'ok');\nreturn [{ json: { entorno: c.entorno, canal: c.canal, session_id: c.session_id, tipo_evento: falla ? 'error' : 'herramienta',\n  detalle: JSON.stringify({ herramienta: 'notificacion', id_contacto: c.id_contacto, estados: e, simulado: !!c.simular_mail }) } }];"
+   },
+   "id": "8c7a9454-970d-5aaa-bf99-876d2710e252",
+   "name": "Estado del envío",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1650,
+    -220
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento, null, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "cec15402-b00c-5ec6-b5fd-1453082472a3",
+   "name": "Registrar envío",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    1760,
+    -220
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
   },
   {
    "parameters": {
@@ -451,6 +494,28 @@
    ]
   },
   "Confirmar al usuario": {
+   "main": [
+    [
+     {
+      "node": "Estado del envío",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Estado del envío": {
+   "main": [
+    [
+     {
+      "node": "Registrar envío",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar envío": {
    "main": [
     [
      {

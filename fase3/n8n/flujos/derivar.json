@@ -209,7 +209,47 @@
     }
    },
    "onError": "continueRegularOutput",
-   "disabled": false
+   "disabled": false,
+   "retryOnFail": true,
+   "maxTries": 2,
+   "waitBetweenTries": 2000
+  },
+  {
+   "parameters": {
+    "jsCode": "const d = $('Preparar evento').first().json; const j = $('Avisar al consultor').first().json;\nconst e = j.error ? (/timeout|ETIMEDOUT|ECONNRESET|socket hang up/i.test(String(j.error.message || j.error)) ? 'incierto' : 'error') : (j.id ? 'ok' : 'desconocido');\nreturn [{ json: { entorno: d.entorno, canal: d.canal, session_id: d.session_id, tipo_evento: e === 'ok' ? 'herramienta' : 'error',\n  detalle: JSON.stringify({ herramienta: 'notificacion', id_derivacion: d.id_derivacion, estados: { consultor: e } }) } }];"
+   },
+   "id": "8c7a9454-970d-5aaa-bf99-876d2710e252",
+   "name": "Estado del envío",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1210,
+    -160
+   ]
+  },
+  {
+   "parameters": {
+    "operation": "executeQuery",
+    "query": "insert into public.eventos (entorno, canal, session_id, tipo, latencia_ms, rag_top_sim, rag_aceptados, detalle)\nvalues ($1, $2, $3, $4, $5::int, $6::float8, $7::int, $8::jsonb) returning id",
+    "options": {
+     "queryReplacement": "={{ [ $json.entorno, $json.canal, $json.session_id, $json.tipo_evento, null, null, null, $json.detalle ] }}"
+    }
+   },
+   "id": "cec15402-b00c-5ec6-b5fd-1453082472a3",
+   "name": "Registrar envío",
+   "type": "n8n-nodes-base.postgres",
+   "typeVersion": 2.6,
+   "position": [
+    1320,
+    -160
+   ],
+   "credentials": {
+    "postgres": {
+     "id": "ID_CREDENCIAL",
+     "name": "Supabase JulIA"
+    }
+   },
+   "onError": "continueRegularOutput"
   },
   {
    "parameters": {
@@ -336,6 +376,28 @@
    ]
   },
   "Avisar al consultor": {
+   "main": [
+    [
+     {
+      "node": "Estado del envío",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Estado del envío": {
+   "main": [
+    [
+     {
+      "node": "Registrar envío",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Registrar envío": {
    "main": [
     [
      {

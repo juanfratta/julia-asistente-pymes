@@ -1,0 +1,29 @@
+diseño {'n': 24, 'hit@1': 0.875, 'hit@4': 1.0, 'MRR': 0.9375, 'fallas@4': []}
+reserva {'n': 12, 'hit@1': 0.75, 'hit@4': 0.9166666666666666, 'MRR': 0.8194444444444445, 'fallas@4': ['H09']}
+total {'n': 36, 'hit@1': 0.8333333333333334, 'hit@4': 0.9722222222222222, 'MRR': 0.8981481481481483, 'fallas@4': ['H09']}
+
+umbral · positivas con el acierto aceptado · negativas sin nada aceptado · F1 de la decisión «hay algo útil»
+0.55  positivas 35/36 (97%)  negativas limpias 2/14  F1 0.843
+0.56  positivas 35/36 (97%)  negativas limpias 4/14  F1 0.864
+0.57  positivas 35/36 (97%)  negativas limpias 4/14  F1 0.864
+0.58  positivas 35/36 (97%)  negativas limpias 8/14  F1 0.909
+0.59  positivas 34/36 (94%)  negativas limpias 8/14  F1 0.895
+0.60  positivas 34/36 (94%)  negativas limpias 9/14  F1 0.907
+0.61  positivas 34/36 (94%)  negativas limpias 11/14  F1 0.932
+0.62  positivas 33/36 (92%)  negativas limpias 11/14  F1 0.917
+0.63  positivas 32/36 (89%)  negativas limpias 12/14  F1 0.914
+0.64  positivas 32/36 (89%)  negativas limpias 14/14  F1 0.941
+0.65  positivas 30/36 (83%)  negativas limpias 14/14  F1 0.909
+0.66  positivas 26/36 (72%)  negativas limpias 14/14  F1 0.839
+0.67  positivas 26/36 (72%)  negativas limpias 14/14  F1 0.839
+0.68  positivas 24/36 (67%)  negativas limpias 14/14  F1 0.800
+0.69  positivas 23/36 (64%)  negativas limpias 14/14  F1 0.780
+0.70  positivas 19/36 (53%)  negativas limpias 14/14  F1 0.691
+0.71  positivas 16/36 (44%)  negativas limpias 14/14  F1 0.615
+0.72  positivas 12/36 (33%)  negativas limpias 14/14  F1 0.500
+0.73  positivas 12/36 (33%)  negativas limpias 14/14  F1 0.500
+0.74  positivas 6/36 (17%)  negativas limpias 14/14  F1 0.286
+0.75  positivas 2/36 (6%)  negativas limpias 14/14  F1 0.105
+
+mejor similitud · negativas: [0.5263, 0.5327, 0.5515, 0.5599, 0.5726, 0.5731, 0.5737, 0.5799, 0.5999, 0.603, 0.6047, 0.6272, 0.6346, 0.6386] 
+· positivas (mín, mediana): 0.6056 0.7089

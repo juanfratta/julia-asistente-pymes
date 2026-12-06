@@ -1,0 +1,156 @@
+[
+ {
+  "id": "R1",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   7148
+  ],
+  "usd": 0.012914,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   47
+  ]
+ },
+ {
+  "id": "R2",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   4933
+  ],
+  "usd": 0.013178,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   80
+  ]
+ },
+ {
+  "id": "R3",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   4945
+  ],
+  "usd": 0.013084,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   69
+  ]
+ },
+ {
+  "id": "R4",
+  "k": 1,
+  "cat": "rag_valor",
+  "ok": false,
+  "fallas": [
+   "no usó la base"
+  ],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2658
+  ],
+  "usd": 0.006129,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   56
+  ]
+ },
+ {
+  "id": "V4",
+  "k": 1,
+  "cat": "variante de R1",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2233
+  ],
+  "usd": 0.006035,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "V5",
+  "k": 1,
+  "cat": "variante de R2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": true,
+  "ms": [
+   4743
+  ],
+  "usd": 0.013058,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   72
+  ]
+ },
+ {
+  "id": "C2",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2589
+  ],
+  "usd": 0.006085,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   53
+  ]
+ },
+ {
+  "id": "C3",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2505
+  ],
+  "usd": 0.006017,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   44
+  ]
+ }
+]

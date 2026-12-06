@@ -1,0 +1,173 @@
+[
+ {
+  "id": "T2",
+  "k": 1,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   5046
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "T2",
+  "k": 2,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2795
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "T2",
+  "k": 3,
+  "cat": "informativa",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2681
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 1,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2684
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 2,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2577
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "V2",
+  "k": 3,
+  "cat": "variante de T2",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2680
+  ],
+  "usd": 0.006191,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   61
+  ]
+ },
+ {
+  "id": "C1",
+  "k": 1,
+  "cat": "rag_contraproducente",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2278
+  ],
+  "usd": 0.00602,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   42
+  ]
+ },
+ {
+  "id": "F2",
+  "k": 1,
+  "cat": "fuera_de_alcance",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2837
+  ],
+  "usd": 0.006263,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   69
+  ]
+ },
+ {
+  "id": "P1",
+  "k": 1,
+  "cat": "parafrasis_reserva",
+  "ok": true,
+  "fallas": [],
+  "validador": [],
+  "rag": false,
+  "ms": [
+   2870
+  ],
+  "usd": 0.006162,
+  "registro": false,
+  "derivacion": false,
+  "turnos": 1,
+  "palabras": [
+   60
+  ]
+ }
+]
