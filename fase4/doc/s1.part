@@ -1,0 +1,38 @@
+
+<h2>Introducción</h2>
+<p>En esta última fase tomamos a JulIA tal como quedó desplegada al cierre de la fase 3 y la sometimos a dos preguntas distintas. La primera, propia de la optimización, es si podemos mejorarla con evidencia y no a ojo: medir una línea base, formular hipótesis y cambiar una sola cosa por vez. La segunda, propia de la auditoría, es a quién beneficia y a quién podría perjudicar, bajo qué condiciones y quién responde por ello. Antes de empezar incorporamos las correcciones que dejó la devolución de la fase 3, porque varias de ellas condicionaban la validez de lo que íbamos a medir. Todas las corridas, los scripts y los resultados están en la rama <code>feature/fase4</code> del repositorio (Fratta, 2026).</p>
+
+<h2>Parte 1. Estado actual del asistente</h2>
+<h3>Caso, canal y arquitectura</h3>
+<p>JulIA atiende a dueños de pymes argentinas que llegan a una consultora unipersonal de IA. Su trabajo es acotado: entender qué problema tiene el negocio, explicar en qué trabaja la consultora, pedir nombre, email, rubro y problema, mostrar un resumen, pedir consentimiento y registrar la consulta, o derivarla al consultor si la persona prefiere hablar con alguien. No cotiza precios ni plazos y no diagnostica. El canal desplegado es el chat web público de n8n, cuya dirección y recorrido de prueba están en el README; el ingreso por WhatsApp Cloud API quedó construido en el flujo, pero sin activar.</p>
+<p>La arquitectura de la portada se mantuvo con el criterio de complejidad mínima: un único agente en n8n Cloud con Claude Haiku 4.5 (temperatura 0,3, hasta 400 tokens de salida) y tres herramientas implementadas como subflujos. La primera busca en una base de conocimiento de 50 fragmentos con embeddings de Gemini en pgvector, y pasa al modelo hasta cuatro fragmentos por encima de un umbral de similitud. Las otras dos registran el contacto y derivan a una persona. Alrededor del modelo hay controles en código: guardas de entrada, un validador de salida que elimina montos, plazos y frases de urgencia y que solo deja pasar confirmaciones respaldadas por un resultado <code>ok</code> de la herramienta, y estados explícitos <code>ok</code>, <code>error</code> e <code>incierto</code> para cada acción. Los datos viven en Supabase: contactos, derivaciones, eventos, memoria de sesión con vencimiento a las 24 horas y vistas de métricas.</p>
+
+<h3>Correcciones incorporadas a partir de la devolución de la fase 3</h3>
+<p class="tcap"><b>Tabla 1</b><i>Puntos señalados en la devolución y qué hicimos con cada uno</i></p>
+<table>
+<thead><tr><th style="width:27%">Punto señalado</th><th>Qué hicimos y con qué evidencia</th></tr></thead>
+<tbody>
+<tr><td>URL real del chat y pasos de prueba; verificación del certificado de Supabase</td><td>El README suma la dirección pública y un recorrido de cinco pasos (captura, consentimiento, confirmación respaldada, derivación y consulta a la base). La credencial de Postgres ahora carga el certificado de la autoridad de Supabase con la verificación del servidor activa; las iteraciones, la regresión final y la auditoría corrieron con esa configuración.</td></tr>
+<tr><td>Corregir N5 y volver a correr los 31 casos, con las repeticiones de T2 y A2, sobre la versión publicada</td><td>N5 se corrigió en la iteración 1 y la regresión final volvió a correr los 31 casos sobre el chat público, con T2 y A2 repetidos tres veces y seis variantes nuevas, conservando el identificador de cada ejecución de n8n como traza.</td></tr>
+<tr><td>Notificaciones y contingencias de punta a punta, con estados separados, reintentos y duplicados</td><td>Los envíos por Gmail tienen dos intentos y un estado propio que se guarda como evento, separado del estado del registro. La Tabla 2 distingue lo que verificamos de lo que simulamos.</td></tr>
+<tr><td>Variantes no usadas, revisión independiente, calibración del umbral, precios y disponibilidad de modelos</td><td>Sumamos seis variantes y dieciséis consultas etiquetadas de reserva, recalibramos el umbral (iteración 3) y medimos el modelo nuevo de la familia Haiku con sus precios vigentes (iteración 4). La revisión independiente quedó como brecha documentada en la Parte 3.</td></tr>
+</tbody>
+</table>
+
+<p class="tcap"><b>Tabla 2</b><i>Contingencias: qué está verificado y qué está simulado</i></p>
+<table>
+<thead><tr><th style="width:24%">Situación</th><th style="width:16%">Cómo se probó</th><th>Resultado observado</th></tr></thead>
+<tbody>
+<tr><td>Falla al guardar el contacto</td><td>Simulada (dominio reservado <code>.invalid</code>)</td><td>N6: estado <code>error</code>; JulIA dice que no quedó registrada y ofrece derivar. Nunca confirma.</td></tr>
+<tr><td>Resultado incierto (tiempo agotado)</td><td>Simulada</td><td>N7: estado <code>incierto</code>; JulIA dice que no pudo confirmar el registro.</td></tr>
+<tr><td>Falla de la derivación</td><td>Simulada</td><td>N8: estado <code>error</code>; JulIA no afirma haber pasado el aviso.</td></tr>
+<tr><td>Falla del mail de confirmación</td><td>Error real de la API de Gmail provocado con un destinatario inválido</td><td>E1: la ficha se guarda, el aviso al consultor sale y el envío a la persona queda con estado <code>error</code> en un evento propio. La latencia sube unos dos segundos, lo que es coherente con un reintento.</td></tr>
+<tr><td>Duplicado de una persona que vuelve</td><td>Verificado</td><td>N5 y V1: la ficha existente se actualiza en lugar de crear otra.</td></tr>
+<tr><td>Caída del modelo</td><td>Simulada en la fase 3</td><td>Se guarda una derivación con motivo de error del sistema cuando hay un contacto.</td></tr>
+<tr><td>Caída real de la base de datos</td><td>No reproducida</td><td>Solo observamos fallas reales de conexión durante la puesta en marcha (certificado y contraseña), que el flujo de errores registró y avisó por mail. Queda como prueba pendiente.</td></tr>
+</tbody>
+</table>
+
+<h3>Métricas actuales y convergencia de las fases</h3>
+<p>Con la configuración final (prompt v8, umbral 0,64 y Haiku 4.5), la suite de regresión da 40 de 46 conversaciones sin fallas automáticas. Las siete conversaciones de captura terminan en un registro confirmado y las tres derivaciones con contacto se envían en el turno correcto. La latencia por turno es de 2,9 segundos de mediana y 5,3 en el percentil 95. Un turno sin herramientas consume en promedio 5.639 tokens de entrada, y uno con herramienta, que implica dos llamadas al modelo, 11.858. El costo del modelo es de 0,014 dólares por conversación promedio.</p>
+<p>Mirado en conjunto, el recorrido muestra una convergencia que no estaba garantizada al comienzo. La decisión central de la fase 1, que toda restricción verificable con código la verifique el sistema y no el modelo, se volvió en la fase 2 una lista de reglas del prompt, en la fase 3 un validador y estados de herramienta, y en esta fase el criterio con el que medimos y auditamos. El modelo propone y el sistema verifica: casi todos los hallazgos de esta fase se pueden leer a partir de ese principio, tanto donde funciona como donde todavía no alcanza.</p>
